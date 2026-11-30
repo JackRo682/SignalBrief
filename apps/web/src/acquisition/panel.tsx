@@ -5,6 +5,7 @@ import {useAuth} from '@/components/auth';
 import {trafficSummary, type TrafficSummary} from './contracts';
 import {fetchTrafficReport, TrafficReportError} from './report-client';
 import {deviceLabels, downloadCsv, koreanTime, percentage, sourceLabels, sumJourneys, trafficCsv} from './report';
+import DisclosurePanel from './disclosure-panel';
 import ComparisonPanel from './comparison-panel';
 import SessionsPanel from './sessions-panel';
 import JourneyPanel from './journey-panel';
@@ -150,6 +151,7 @@ export default function AcquisitionPanel({from, to, revision = 0, onDenied}: {fr
       ].map(metric => <article className="traffic-kpi" key={metric.title} aria-label={metric.title}><h3>{metric.title}</h3><strong>{count(metric.value)}{metric.value !== undefined && <small>{metric.unit}</small>}</strong><p>{metric.note}</p></article>)}</div>
       <p className="traffic-context-note">동의 후 기록된 공개 페이지 조회 <strong>{count(data.totals.pageviews)}회</strong> · 광고 클릭 수·사람 수·브라우저 수·세션 수는 서로 다릅니다. 로그인 후 이용 통계는 아래 별도 영역에서 확인합니다.</p>
       <MeasurementCoverage data={data}/>
+      <DisclosurePanel key={key} from={from} to={to} revision={revision + attempt} onAccessDenied={onAccessDenied}/>
       <div className="traffic-report-grid"><JourneyOverview data={data}/><SignupOverview data={data}/></div>
       <DailyChart data={data}/><SourceAndDevice data={data}/>
       <SessionsPanel from={from} to={to} revision={revision + attempt} onAccessDenied={onAccessDenied}/>
@@ -160,3 +162,4 @@ export default function AcquisitionPanel({from, to, revision = 0, onDenied}: {fr
     </>}
   </section>;
 }
+

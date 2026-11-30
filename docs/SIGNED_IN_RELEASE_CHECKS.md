@@ -6,6 +6,10 @@ research, approved summaries, evidence, news, monitoring, and verified dates.
 Market prices, market indices, portfolio valuation, brokerage links, unreliable
 widgets, and unsupported filters must remain hidden until supported.
 
+## November 30 public disclosures
+
+The owner approved a signed-out DART listing and receipt view, a watchlist handoff following authentication and onboarding, and consent-respecting acquisition reports. The protected-file manifest records the reviewed paths with their previous and new normalized digests. The disclosure source, success marker and acquisition reports are included in the protected paths. The source-matching SQL tests, consent and visibility tests, route validation and existing negative guard tests cover these changes.
+
 ## Scope guard
 
 `python scripts/verify_workspace_scope.py` is the current release boundary check.
@@ -200,3 +204,4 @@ verification. Production deployment and migration verification remain separate.
   was needed to make that test pass.
 - The local fixture server exited successfully after testing; port 3000 refused
   a connection afterward. No production account or live provider was used.
+

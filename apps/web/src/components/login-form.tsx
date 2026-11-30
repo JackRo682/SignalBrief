@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "./auth";
 import { initializeSupabase } from "@/lib/supabase";
 import { siteOrigin } from "@/lib/site-url";
-import { signInReturnFromUrl } from "@/lib/auth-return";
+import { onboardingForReturn, signInReturnFromUrl } from "@/lib/auth-return";
 import { Icon } from "./icons";
 import {Brand} from "./marketing/layout";
 import {SecurityPicture,PasswordEye} from "./marketing/screenshot-preview";
@@ -34,9 +34,10 @@ const copy: Record<AuthMode, { title: string; description: string; submit: strin
   },
 };
 
-export default function LoginForm({ mode }: { mode: AuthMode }) {
+export default function LoginForm({ mode, returnTo = "/today" }: { mode: AuthMode; returnTo?: string }) {
   const auth = useAuth();
   const router = useRouter();
+  const suffix = returnTo === "/today" ? "" : `?next=${encodeURIComponent(returnTo)}`;
 
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
@@ -52,7 +53,8 @@ export default function LoginForm({ mode }: { mode: AuthMode }) {
 
   useEffect(() => {
     if (auth.me) {
-      router.replace(auth.me.onboarding_completed ? signInReturnFromUrl(location.href) : "/onboarding");
+      const target = signInReturnFromUrl(location.href);
+      router.replace(auth.me.onboarding_completed ? target : onboardingForReturn(target));
     }
   }, [auth.me, router]);
 
@@ -93,7 +95,7 @@ export default function LoginForm({ mode }: { mode: AuthMode }) {
       const callback = `${canonical}/auth/callback`;
       if (location.origin !== canonical) {
         const next = signInReturnFromUrl(location.href);
-        location.assign(`${canonical}/${mode === 'reset' ? 'forgot-password' : mode}${mode === 'login' && next !== '/today' ? `?next=${encodeURIComponent(next)}` : ''}`);
+        location.assign(`${canonical}/${mode === 'reset' ? 'forgot-password' : mode}${mode !== 'reset' && next !== '/today' ? `?next=${encodeURIComponent(next)}` : ''}`);
         return;
       }
       const supabase = await initializeSupabase();
@@ -113,14 +115,14 @@ export default function LoginForm({ mode }: { mode: AuthMode }) {
         const result = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: callback, ...(name.trim() ? {data: {full_name: name.trim()}} : {}) },
+          options: { emailRedirectTo: callback + suffix, ...(name.trim() ? {data: {full_name: name.trim()}} : {}) },
         });
         if (result.error) throw result.error;
 
         void recordAcquisition('signup_requested','signup');
         if (result.data.session) {
           recordVerifiedSignup(result.data.user);
-          router.replace("/onboarding");
+          router.replace(onboardingForReturn(returnTo));
         } else {
           setMessage("가입 요청을 접수했습니다. 가입 가능한 이메일이라면 인증 메일이 도착합니다. 이메일의 링크를 열어 가입을 완료해 주세요.");
         }
@@ -246,14 +248,14 @@ export default function LoginForm({ mode }: { mode: AuthMode }) {
       {mode === "login" && (
         <div className="auth-links">
           <span>계정이 없으신가요?</span>
-          <Link data-sb-journey="signup_cta" href="/signup" aria-label="회원가입하기">회원가입</Link>
+          <Link data-sb-journey="signup_cta" href={"/signup" + suffix} aria-label="회원가입하기">회원가입</Link>
         </div>
       )}
 
       {mode === "signup" && (
         <div className="auth-links">
           <span>이미 계정이 있으신가요?</span>
-          <Link data-sb-journey="login_cta" href="/login">로그인</Link>
+          <Link data-sb-journey="login_cta" href={"/login" + suffix}>로그인</Link>
 
         </div>
       )}
@@ -282,3 +284,4 @@ export default function LoginForm({ mode }: { mode: AuthMode }) {
     </section>
   );
 }
+

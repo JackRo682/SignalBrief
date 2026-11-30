@@ -22,7 +22,7 @@ export const surfaceRequest=z.object({
  active_ms:z.number().int().min(0).max(86400000),consent_version:z.literal('2026-11-26'),
 }).strict();
 export const journeySteps=['view','features_cta','pricing_cta','signup_cta','login_cta','signup_submit','login_submit','google_start'] as const;
-export const journeyPages=['home','about','features','sources','pricing','customers','privacy','terms','disclaimer','signup','login'] as const;
+export const journeyPages=['public_filings_ad','public_filings','public_filing_detail','home','about','features','sources','pricing','customers','privacy','terms','disclaimer','signup','login'] as const;
 export const journeyDevices=['mobile','tablet','desktop','unknown'] as const;
 const journeyBase={
  action:z.literal('prelogin'),...identity,id:z.uuid(),session:z.uuid(),seq:z.number().int().min(1).max(100000),
@@ -91,3 +91,4 @@ export function trafficSource(href:string,referrer:string):typeof sources[number
   return 'other';
  }catch{return 'direct';}
 }
+

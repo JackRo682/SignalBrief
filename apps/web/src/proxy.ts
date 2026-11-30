@@ -1,14 +1,31 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { isDisclosureDocument, legacyDisclosureAd } from './lib/disclosure-navigation';
 import { siteOrigin } from './lib/site-url';
 
 export function proxy(request: NextRequest) {
-  if (process.env.VERCEL_ENV !== 'production') return NextResponse.next();
-  const origin = siteOrigin(request.url, process.env.NEXT_PUBLIC_SITE_URL, true);
-  if (request.nextUrl.origin === origin) return NextResponse.next();
-  const target = new URL(origin);
-  target.pathname = request.nextUrl.pathname;
-  target.search = request.nextUrl.search;
-  return NextResponse.redirect(target, 307);
+  const url = request.nextUrl;
+  if (process.env.VERCEL_ENV === 'production') {
+    const origin = siteOrigin(request.url, process.env.NEXT_PUBLIC_SITE_URL, true);
+    if (url.origin !== origin) {
+      const target = new URL(origin);
+      target.pathname = url.pathname;
+      target.search = url.search;
+      return NextResponse.redirect(target, 307);
+    }
+  }
+  if (legacyDisclosureAd(url)) {
+    const target = url.clone();
+    target.pathname = '/disclosures/kakao';
+    return NextResponse.redirect(target, 307);
+  }
+  if (url.pathname !== '/disclosures/kakao') return NextResponse.next();
+  const inbound = new Headers(request.headers);
+  inbound.delete('x-sb-disclosure-document');
+  if (process.env.VERCEL_ENV === 'production' && isDisclosureDocument(request, url)) {
+    inbound.set('x-sb-disclosure-document', '1');
+  }
+  return NextResponse.next({ request: { headers: inbound } });
 }
 
 export const config = { matcher: ['/((?!api|_next|reference-assets|favicon.ico).*)'] };
+

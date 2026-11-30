@@ -1,3 +1,4 @@
+import {disclosureScreen} from '@/acquisition/disclosure-routes';
 import {privacySignal,readConsent} from '@/acquisition/client';
 // Only explicit public routes and fixed event names cross the Google boundary.
 export const CONSENT_KEY='sb.public.analytics.v1';
@@ -58,9 +59,14 @@ function start(additionalConsent?:()=>boolean){
  return (...args:unknown[])=>{const revision=consentRevision;const send=()=>{const current=readConsent();if(revision===consentRevision&&current?.choice==='yes'&&current.identity.visitor_id===grant.identity.visitor_id&&current.at===grant.at&&mayMeasure()&&(!additionalConsent||additionalConsent())&&Reflect.get(w,'ga-disable-'+id)!==true)w.gtag?.(...args);};if(tag.dataset.ready==='1')send();else tag.addEventListener('load',send,{once:true});};
 }
 export function safeReferrer(value:string){try{const u=new URL(value);return u.protocol==='https:'||u.protocol==='http:'?u.origin+'/':'';}catch{return '';}}
+export function publicScreen(path:string){
+ const disclosure=disclosureScreen(path);
+ return disclosure?{screen:disclosure.page,path:disclosure.analyticsPath}:Object.hasOwn(publicScreens,path)?{screen:publicScreens[path],path}:null;
+}
 export function trackPublicPage(path:string,referrer:string){
- const screen=Object.hasOwn(publicScreens,path)?publicScreens[path]:null;if(!screen){pauseMeasurement();return;}
- start()?.('event','page_view',{page_location:ORIGIN+path,page_title:'SignalBrief · '+screen,page_referrer:safeReferrer(referrer)});
+ const route=publicScreen(path);if(!route){pauseMeasurement();return;}
+ const screen=route.screen;
+ start()?.('event','page_view',{page_location:ORIGIN+route.path,page_title:'SignalBrief · '+screen,page_referrer:safeReferrer(referrer)});
 }
 export function trackSignupClick(){start()?.('event','signup_click',{page_location:ORIGIN+'/signup',page_title:'SignalBrief · signup',page_referrer:''});}
 function interactionParameters(path:string){
@@ -95,5 +101,6 @@ export function recordVerifiedSignup(user:{created_at?:string}|null|undefined){
 export function flushVerifiedSignup(pauseAfter=false){
  if(!mayMeasure())return false;let pending=false;try{pending=browser()?.localStorage.getItem(PENDING_KEY)==='1';}catch{return false;}
  if(!pending)return false;const send=start();if(!send)return false;
- store(PENDING_KEY,null);send('event','sign_up',{method:'supabase',page_location:ORIGIN+'/signup',page_title:'SignalBrief · signup',page_referrer:'',...(pauseAfter?{event_callback:()=>{if(!publicScreens[browser()?.location.pathname??''])pauseMeasurement();},event_timeout:1000}:{})});return true;
+ store(PENDING_KEY,null);send('event','sign_up',{method:'supabase',page_location:ORIGIN+'/signup',page_title:'SignalBrief · signup',page_referrer:'',...(pauseAfter?{event_callback:()=>{if(!publicScreen(browser()?.location.pathname??''))pauseMeasurement();},event_timeout:1000}:{})});return true;
 }
+

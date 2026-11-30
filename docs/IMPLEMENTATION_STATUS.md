@@ -1,5 +1,7 @@
 > **2026-11-30 · visitor tracking reliability:** Consented events gain bounded retries and earlier exposure checkpoints; the admin summary refreshes every 30 seconds. Expanded public GA4 navigation, button and scroll measurements require renewed consent. Collection limits, custom dimensions and separate release gates are recorded in [the tracking report](VISITOR_TRACKING_RELIABILITY_2026-11-30.md).
 
+The public disclosure acquisition path is `/disclosures/kakao`. The legacy tagged Kakao home URL redirects there. Signed-out readers can search real archived filings at `/disclosures` and open a receipt directly. Only editorial or approved evidence can yield summary text. The interest-list action passes an exact six-digit ticker through signup, OAuth and onboarding to the existing confirmation UI. The traffic panel reports anonymous document requests and consented unique-session detail reads separately.
+
 > **2026-11-27 · visitor analytics dashboard:** The authorized /ops upgrade adds a visitor-first report, KST daily sessions, disclosed viewport categories, a private session explorer, period comparison and CSV export. Definitions, database migration and separate release gates are recorded in [the visitor analytics report](OPS_VISITOR_ANALYTICS_2026-11-27.md). The additive database migration and local release checks are complete, including all 16 desktop/mobile browser scenarios. Exact-commit CI and rollout evidence are linked from the report.
 
 > **2026-11-06 unified operations and notification read state:** `/ops` combines the former pipeline console and administrator activity overview. The user-log and analytics routes redirect there; customer notification reads synchronize the list and bell after confirmed writes. The implementation supports the newer live operations response without changing its database function. Implementation details and the independent local, CI and deployment gates are documented in [the unified operations report](UNIFIED_OPS_AND_NOTIFICATION_READ_2026-11-06.md).
@@ -61,3 +63,4 @@ extraction/false acceptance. Validate backups/restore and finalized privacy/oper
 PDF/OCR and over-budget document support; unrestricted semantic entailment; full XBRL taxonomy; exhaustive issuer coverage;
 market feed / stock-price overlays / market-value position weights; real-world labeled Gold Dataset; email/push; payments and
 native apps. Some are extensions, some are deliberate non-goals. Do not rebrand them as already complete.
+

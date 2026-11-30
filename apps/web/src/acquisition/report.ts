@@ -5,6 +5,7 @@ export const sourceLabels: Record<string, string> = {
   disquiet: '디스콰이엇', geeknews: 'GeekNews', youtube: 'YouTube', x: 'X / Twitter', other: '기타',
 };
 export const pageLabels: Record<string, string> = {
+  public_filings_ad: '공개 공시 광고 랜딩', public_filings: '공개 공시 목록', public_filing_detail: '공개 공시 상세',
   home: '공개 홈', features: '기능 소개', pricing: '요금', login: '로그인', signup: '가입',
   about: '소개', sources: '출처', customers: '이용 대상', privacy: '개인정보', terms: '약관',
   disclaimer: '고지', onboarding: '초기 설정', app_home: '앱 홈', today: '오늘',
@@ -94,3 +95,4 @@ export function downloadCsv(text: string, filename: string) {
   anchor.href = url; anchor.download = filename; document.body.appendChild(anchor); anchor.click(); anchor.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
