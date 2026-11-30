@@ -1,7 +1,7 @@
 import type {TrafficSummary} from './contracts';
 const sources:Record<string,string>={kakao:'카카오',direct:'직접·내부',google:'Google',naver:'네이버',youtube:'YouTube',disquiet:'디스콰이엇',geeknews:'GeekNews',x:'X',other:'기타'};
 const steps:Record<string,string>={view:'화면 도착',features_cta:'기능 보기 선택',pricing_cta:'요금 보기 선택',signup_cta:'가입 선택',login_cta:'로그인 선택',signup_submit:'이메일 가입 시도',login_submit:'이메일 로그인 시도',google_start:'Google 인증 시도'};
-const pages:Record<string,string>={home:'홈',features:'기능',pricing:'요금',login:'로그인',signup:'가입',about:'소개',sources:'출처',customers:'이용 대상',privacy:'개인정보',terms:'약관',disclaimer:'고지'};
+const pages:Record<string,string>={public_filings_ad:'공개 공시 광고 랜딩',public_filings:'공개 공시 목록',public_filing_detail:'공개 공시 상세',home:'홈',features:'기능',pricing:'요금',login:'로그인',signup:'가입',about:'소개',sources:'출처',customers:'이용 대상',privacy:'개인정보',terms:'약관',disclaimer:'고지'};
 function rate(n:number,d:number){return d?(100*n/d).toFixed(1)+'%':'—';}
 export default function JourneyPanel({data}:{data:TrafficSummary}){
  if(!data.journeys)return null;
@@ -13,3 +13,4 @@ export default function JourneyPanel({data}:{data:TrafficSummary}){
  {!!data.journey_actions?.length&&<><h4>로그인 전 화면별 행동</h4><div className="traffic-tables"><div><table><thead><tr>{['최초 유입','화면','행동','횟수','세션'].map(t=><th key={t}>{t}</th>)}</tr></thead><tbody>{data.journey_actions.map(r=><tr key={[r.source,r.page,r.step].join('/')}><td>{sources[r.source]}</td><td>{pages[r.page]}</td><td>{steps[r.step]}</td><td>{r.events}</td><td>{r.sessions}</td></tr>)}</tbody></table></div></div></>}
  </section>;
 }
+

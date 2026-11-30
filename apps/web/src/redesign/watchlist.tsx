@@ -54,11 +54,11 @@ const filters: ReadonlyArray<[WatchlistFilter, string]> = [
   ["all", "전체"], ["notifications", "알림 켬"], ["us", "미국"], ["kr", "한국"], ["upcoming", "일정 예정"],
 ];
 
-export default function Watchlist() {
+export default function Watchlist({initialCompany = ""}: {initialCompany?: string} = {}) {
   const { token } = useAuth(), prefs = usePrefs(), action = useMutation();
   const list = useResource("/v1/watchlist", watchlistSchema);
   const overview = useData({ action: "source_overview", p: { scope: "following", days: 0 } }, sourceOverviewSchema);
-  const [adding, setAdding] = useState(false), [draft, setDraft] = useState(""), [query, setQuery] = useState(""),
+  const [adding, setAdding] = useState(Boolean(initialCompany)), [draft, setDraft] = useState(initialCompany), [query, setQuery] = useState(initialCompany),
     [filter, setFilter] = useState(""), [filterQuery, setFilterQuery] = useState(""),
     [category, setCategory] = useState<WatchlistFilter>("all"), [sort, setSort] = useState<WatchlistSort>("latest");
   const activeQuery = adding ? query : filterQuery;
@@ -267,3 +267,4 @@ export default function Watchlist() {
     </Modal>}
   </div>;
 }
+

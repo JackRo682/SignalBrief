@@ -1,18 +1,21 @@
 'use client';
 import {useEffect,useReducer,useRef} from 'react';
 import {usePathname} from 'next/navigation';
+import {useDisclosureViewReady} from '@/acquisition/disclosure-visible';
 import {readConsent} from '@/acquisition/client';
-import {consentChoice,flushVerifiedSignup,hasPublicInteractionConsent,measurementId,pauseMeasurement,PUBLIC_SCROLL_THRESHOLDS,publicScreens,resumeMeasurement,trackPublicInteraction,trackPublicPage,trackPublicScroll,trackSignupClick,type PublicLinkArea,type PublicLinkKind} from '@/lib/public-analytics';
+import {consentChoice,flushVerifiedSignup,hasPublicInteractionConsent,measurementId,pauseMeasurement,PUBLIC_SCROLL_THRESHOLDS,publicScreen,publicScreens,resumeMeasurement,trackPublicInteraction,trackPublicPage,trackPublicScroll,trackSignupClick,type PublicLinkArea,type PublicLinkKind} from '@/lib/public-analytics';
 export default function PublicAnalytics(){
  const path=usePathname(),[revision,refresh]=useReducer((v:number)=>v+1,0),lastView=useRef('');
+ const disclosureReady=useDisclosureViewReady(path);
  const scrollView=useRef({key:'',lastY:0,seen:new Set<number>()});
  useEffect(()=>{const sync=()=>refresh();for(const event of ['storage','sb:traffic-consent','sb:google-consent'])window.addEventListener(event,sync);return()=>{for(const event of ['storage','sb:traffic-consent','sb:google-consent'])window.removeEventListener(event,sync);};},[]);
  useEffect(()=>{
   if(!measurementId())return;
-  const consent=readConsent(),isPublic=Object.hasOwn(publicScreens,path);
+  const consent=readConsent(),isPublic=Boolean(publicScreen(path));
   if(consent?.choice!=='yes'||consentChoice()!=='granted'){lastView.current='';scrollView.current={key:'',lastY:0,seen:new Set()};pauseMeasurement();return;}
   const signupSent=flushVerifiedSignup(!isPublic);
   if(!isPublic){lastView.current='';scrollView.current={key:'',lastY:0,seen:new Set()};if(!signupSent)pauseMeasurement();return;}
+  if(!disclosureReady){pauseMeasurement();return;}
   if(!resumeMeasurement())return;
   const key=path+'/'+consent.at;
   if(lastView.current!==key){lastView.current=key;trackPublicPage(path,document.referrer);}
@@ -44,6 +47,7 @@ export default function PublicAnalytics(){
   document.addEventListener('click',click);
   window.addEventListener('scroll',scroll,{passive:true});
   return()=>{document.removeEventListener('click',click);window.removeEventListener('scroll',scroll);pauseMeasurement();};
- },[path,revision]);
+ },[path,revision,disclosureReady]);
  return null;
 }
+

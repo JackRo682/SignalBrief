@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { onboardingForReturn } from "@/lib/auth-return";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useAuth } from "@/components/auth";
@@ -36,7 +37,7 @@ export default function RedesignShell({ children }: { children: ReactNode }) {
         `/login?next=${encodeURIComponent(path + window.location.search)}`,
       );
     else if (auth.me && !auth.me.onboarding_completed)
-      router.replace("/onboarding");
+      router.replace(onboardingForReturn(path + window.location.search));
   }, [auth.loading, auth.token, auth.me, path, router]);
   useEffect(() => {
     if (profile.current) profile.current.open = false;
@@ -137,3 +138,4 @@ export default function RedesignShell({ children }: { children: ReactNode }) {
     </div>
   );
 }
+

@@ -7,11 +7,14 @@ import {useAuth} from '@/components/auth';
 import {trafficPage} from './contracts';
 import {JOURNEY_CONSENT_VERSION,rememberEntrySource,SURFACE_CONSENT_VERSION,chooseConsent,erasePending,privacySignal,readConsent,recordAcquisition,syncTrafficAccount,type Consent} from './client';
 import {isProductPath,productConsentChoice,setProductConsent,syncProductAccount} from './product-client';
+import {disclosureScreen} from './disclosure-routes';
+import {useDisclosureViewReady} from './disclosure-visible';
 import {usePreloginJourney} from './prelogin-journey';
 import {useSurfaceTracking} from './surface-tracker';
 import './traffic.css';
 export default function AcquisitionTracker(){
  const path=usePathname(),page=trafficPage(path),auth=useAuth();
+ const disclosure=disclosureScreen(path),disclosureReady=useDisclosureViewReady(path);
  const [state,setState]=useState<{ready:boolean;consent:Consent|null;blocked:boolean}>({ready:false,consent:null,blocked:false});
  const [googleChoice,setGoogleChoice]=useState<string|null>(null);
  const [productChoice,setProductChoice]=useState<string|null>(null);
@@ -20,7 +23,7 @@ export default function AcquisitionTracker(){
  const lastView=useRef<{key:string;delivered:boolean}|null>(null),completed=useRef(new Set<string>());
  useLayoutEffect(()=>{syncTrafficAccount(auth.token,auth.me?.is_admin===true);},[auth.token,auth.me?.is_admin]);
  useLayoutEffect(()=>{syncProductAccount({token:auth.token,analyticsConsent:auth.me?.analytics_consent===true,isAdmin:auth.me?.is_admin!==false,isDemo:auth.me?.demo_mode!==false});},[auth.token,auth.me?.analytics_consent,auth.me?.is_admin,auth.me?.demo_mode]);
- usePreloginJourney(path,state.consent,!auth.loading&&!auth.token&&!auth.me&&auth.config?.demo_mode===false,Boolean(auth.token||auth.me));
+ usePreloginJourney(path,state.consent,!auth.loading&&!auth.token&&!auth.me&&auth.config?.demo_mode===false,Boolean(auth.token||auth.me),disclosureReady);
  useSurfaceTracking(path,state.consent,auth.token,auth.me?.analytics_consent===true&&!auth.me?.demo_mode,Boolean(auth.me?.is_admin),productChoice);
  useLayoutEffect(()=>{rememberEntrySource();},[]);
  useEffect(()=>{const sync=()=>{setGoogleChoice(consentChoice());setProductChoice(productConsentChoice());setState({ready:true,consent:readConsent(),blocked:privacySignal()});};sync();void erasePending();
@@ -47,7 +50,7 @@ export default function AcquisitionTracker(){
  }
  const productPage=isProductPath(path)&&auth.me?.analytics_consent===true&&!auth.me.is_admin&&!auth.me.demo_mode;
  const needsChoice=!state.consent||state.consent.choice==='yes'&&(Boolean(measurementId())&&(googleChoice===null||googleChoice==='granted'&&!hasPublicInteractionConsent())||productChoice===null||state.consent.surfaceVersion!==SURFACE_CONSENT_VERSION||state.consent.journeyVersion!==JOURNEY_CONSENT_VERSION);
- const visible=state.ready&&Boolean(page||productPage)&&(open||needsChoice&&!state.blocked);
+ const visible=state.ready&&Boolean(page||productPage||disclosure)&&(open||needsChoice&&!state.blocked);
  useLayoutEffect(()=>{
   if(!visible||!notice.current)return;
   const element=notice.current,root=document.documentElement;
@@ -65,7 +68,7 @@ export default function AcquisitionTracker(){
    <details className="traffic-consent-details"><summary>수집 항목 자세히 보기</summary><div className="traffic-consent-disclosure">
     <p>내부 통계와 Google Analytics로 공개 화면·유입 경로·가입 단계를 측정합니다. 내부 통계에서는 로그인 전 화면 순서와 기능·요금·가입·로그인 버튼 선택도 집계합니다. 새 안내에 동의하면 Google에도 공개 화면 이동·주요 버튼 선택·스크롤 도달률(25·50·75·90%)을 보냅니다.</p>
     <p>화면 너비에 따른 모바일·태블릿·데스크톱 분류는 내부 통계에만 추가합니다. 내부 통계는 화면별 활성 체류 시간과 서비스 버전도 집계하며, 화면이 가려지거나 30초간 입력이 없으면 시간을 더하지 않습니다. 계정의 이용 통계에도 동의하면 검색·필터 사용과 이벤트 상세 열람을 내부 통계에 연결합니다.</p>
-    <p>검색어·보유종목·질문은 기록하지 않습니다. Google은 공개 화면의 IP와 쿠키를 처리하며 로그인한 제품 화면의 행동은 보내지 않습니다. 거절해도 이용에 영향이 없습니다. <Link href="/privacy#analytics">개인정보 처리방침에서 자세히 보기</Link></p>
+    <p>공개 공시 목록과 실제 상세 열람 여부도 집계합니다. 검색어·종목 코드·공시 접수번호·보유종목·질문은 기록하지 않습니다. Google은 공개 화면의 IP와 쿠키를 처리하며 로그인한 제품 화면의 행동은 보내지 않습니다. 거절해도 이용에 영향이 없습니다. <Link href="/privacy#analytics">개인정보 처리방침에서 자세히 보기</Link></p>
    </div></details>
   </div>
   <div className="traffic-consent-actions"><button className="button secondary" onClick={()=>choose(false)}>거절 / 동의 철회</button><button className="button secondary" onClick={()=>choose(true)}>동의</button></div>
@@ -73,3 +76,4 @@ export default function AcquisitionTracker(){
  </aside>}
  </>;
 }
+

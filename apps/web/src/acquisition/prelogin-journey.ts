@@ -1,6 +1,7 @@
 'use client';
 import {useEffect, useLayoutEffect, useRef} from 'react';
 import {deliverTraffic, JOURNEY_CONSENT_VERSION, privacySignal, readConsent, type Consent} from './client';
+import {disclosureScreen} from './disclosure-routes';
 import {journeyPages, journeySteps} from './contracts';
 
 type Step=typeof journeySteps[number];
@@ -33,7 +34,7 @@ export function journeyDevice(width:number):'mobile'|'tablet'|'desktop'|undefine
   if(!Number.isFinite(width)||width<=0)return undefined;
   return width<768?'mobile':width<1024?'tablet':'desktop';
 }
-export function usePreloginJourney(path:string,consent:Consent|null,anonymous:boolean,signedIn:boolean){
+export function usePreloginJourney(path:string,consent:Consent|null,anonymous:boolean,signedIn:boolean,viewReady=true){
   const visitor=consent?.choice==='yes'&&consent.journeyVersion===JOURNEY_CONSENT_VERSION?consent.identity.visitor_id:null;
   const allowed=!!visitor&&anonymous;
   const live=useRef(allowed);
@@ -43,8 +44,9 @@ export function usePreloginJourney(path:string,consent:Consent|null,anonymous:bo
     if(signedIn||consent?.choice==='no'){forget();previous.current=null;}
   },[signedIn,consent?.choice]);
   useEffect(()=>{
-    const name=path==='/'?'home':path.slice(1);
+    const name=disclosureScreen(path)?.page??(path==='/'?'home':path.slice(1));
     if(!allowed||!visitor||!journeyPages.some(page=>page===name)||privacySignal()){previous.current=null;return;}
+    if(!viewReady)return;
     const page=name as Page;
     function permitted(){
       const c=readConsent();
@@ -87,5 +89,6 @@ export function usePreloginJourney(path:string,consent:Consent|null,anonymous:bo
     document.addEventListener('click',clicked,true);
     window.addEventListener('sb:prelogin-attempt',attempted);
     return()=>{document.removeEventListener('click',clicked,true);window.removeEventListener('sb:prelogin-attempt',attempted);};
-  },[path,visitor,allowed]);
+  },[path,visitor,allowed,viewReady]);
 }
+

@@ -1,5 +1,7 @@
 > **2026-11-30 · visitor tracking reliability:** Consented events gain bounded retries and earlier exposure checkpoints; the admin summary refreshes every 30 seconds. Expanded public GA4 navigation, button and scroll measurements require renewed consent. Collection limits, custom dimensions and separate release gates are recorded in [the tracking report](VISITOR_TRACKING_RELIABILITY_2026-11-30.md).
 
+Public disclosure coverage includes the ad document filter, legacy URL, safe watchlist continuation, source-matched summaries, and consented detail visibility. Production smoke checks should use `/disclosures/kakao?sb_qa=1` followed by search and a receipt URL. The raw counter only accepts production document GETs with usable data. Its server-only capability is provisioned as `SB_DISCLOSURE_ARRIVAL_TOKEN` and its SHA-256 digest is stored in the private gateway table.
+
 > **2026-11-27 · visitor analytics dashboard:** The authorized /ops upgrade adds a visitor-first report, KST daily sessions, disclosed viewport categories, a private session explorer, period comparison and CSV export. Definitions, database migration and separate release gates are recorded in [the visitor analytics report](OPS_VISITOR_ANALYTICS_2026-11-27.md). The additive database migration and local release checks are complete, including all 16 desktop/mobile browser scenarios. Exact-commit CI and rollout evidence are linked from the report.
 
 > **Pre-login journeys.** The `/ops` report compares anonymous tab sessions by first-touch source. Use the same date range and source for an intervention. A recorded session starts on the first opted-in public screen. A measured 30-minute inactivity gap starts a new session. The ordered funnel counts auth CTA → arrival on the selected auth screen → attempted authentication. Direct auth-screen entries are separately counted. Only sessions with no observed action for at least 30 minutes enter the exit denominator. The last observed step is an estimate of where measurement stopped. Public and authenticated screen-time rows separate from this migration forward. Use `?sb_qa=1` at the start of production QA to exclude this tab’s activity, and `?sb_qa=0` to clear the marker. Do not use ad-tagged URLs as production QA before the marker is set.
@@ -99,3 +101,4 @@ signalbrief eval
 
 브라우저/실제 PostgreSQL/외부 계정 점검은 `docs/DEPLOYMENT.md`와 `DOT_HANDOFF_KO.md`를 따릅니다.
 현재 소스를 배포 완료 또는 측정된 99% 완성품으로 표현하지 않습니다.
+
