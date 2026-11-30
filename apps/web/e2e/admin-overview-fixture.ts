@@ -3,6 +3,7 @@ import {
   type AdminOverviewResponse,
 } from '../src/admin-logs/overview-contracts';
 import { userLogsResponseSchema } from '../src/admin-logs/contracts';
+import {arrivalsReport} from '../src/acquisition/arrivals-report';
 
 // Synthetic responses for isolated browser tests only. These fixtures never reach
 // the application database or a production analytics collector.
@@ -63,4 +64,8 @@ export function emptyActivityFixture(stamp = new Date().toISOString()) {
     retention_days: 90, timezone: 'Asia/Seoul', consented_users: 0,
     generated_at: stamp,
   });
+}
+
+export function emptyArrivalsFixture(stamp = new Date().toISOString()) {
+  return arrivalsReport.parse({measurement_started_at: stamp, generated_at: stamp, last_received_at: null, total: 0, days: [], pages: [], sources: []});
 }

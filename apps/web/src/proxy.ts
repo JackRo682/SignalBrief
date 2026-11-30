@@ -1,8 +1,10 @@
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server';
 import { isDisclosureDocument, legacyDisclosureAd } from './lib/disclosure-navigation';
 import { siteOrigin } from './lib/site-url';
+import { trafficDocument } from './lib/traffic-document';
+import { recordTrafficArrival } from './server/traffic-arrivals';
 
-export function proxy(request: NextRequest) {
+export function proxy(request: NextRequest, event?: NextFetchEvent) {
   const url = request.nextUrl;
   if (process.env.VERCEL_ENV === 'production') {
     const origin = siteOrigin(request.url, process.env.NEXT_PUBLIC_SITE_URL, true);
@@ -17,6 +19,10 @@ export function proxy(request: NextRequest) {
     const target = url.clone();
     target.pathname = '/disclosures/kakao';
     return NextResponse.redirect(target, 307);
+  }
+  if (process.env.VERCEL_ENV === 'production' && event) {
+    const arrival = trafficDocument(request, url);
+    if (arrival) event.waitUntil(recordTrafficArrival(arrival));
   }
   if (url.pathname !== '/disclosures/kakao') return NextResponse.next();
   const inbound = new Headers(request.headers);

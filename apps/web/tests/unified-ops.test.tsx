@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import UserActivityLogs from '../src/admin-logs/page';
 import { useOperationsData } from '../src/admin-logs/operations-client';
 import { collectionMetricKeys, deliveryMetricKeys, operationMetricKeys, publicationMetricKeys, operationsSnapshotSchema, type OperationsSnapshot } from '../src/admin-logs/operations-contracts';
-import { overviewFixture } from '../e2e/admin-overview-fixture';
+import { emptyArrivalsFixture, overviewFixture } from '../e2e/admin-overview-fixture';
 import { trafficSummary } from '../src/acquisition/contracts';
 import OpsPage from '../src/app/(workspace)/ops/page';
 import OldLogsPage from '../src/app/(workspace)/ops/user-logs/page';
@@ -86,6 +86,7 @@ async function fetchResponse(input: string, init?: RequestInit) {
   const path = new URL(input, 'http://localhost').pathname;
   if (path === '/api/admin/user-logs') return Response.json(userLogs());
   if (path === '/api/admin/overview') return Response.json(overviewFixture(JSON.parse(String(init?.body)), true));
+  if (path === '/api/traffic/arrivals') return Response.json(emptyArrivalsFixture(timestamp));
   if (path === '/api/traffic') {
     const request = JSON.parse(String(init?.body));
     if (request.action === 'summary') return Response.json(trafficSummaryFixture());
@@ -237,7 +238,7 @@ describe('one continuous operations page', () => {
     denyChild = true;
     fireEvent.click(screen.getByRole('button', {name: button}));
     expect(await screen.findByRole('alert')).toHaveTextContent(status === 401 ? '로그인이 만료되었습니다' : '사용자 로그에 접근할 수 없습니다');
-    for (const name of ['사람들이 어디까지 이용했나요?', '핵심 지표', '상세 활동 로그', '수집·AI 처리 현황', '검토·실패 기록', '원문·모델 실행', '가입 사용자', '운영 감사 로그']) {
+    for (const name of ['사람들이 어디까지 이용했나요?', '사이트 도착 요청', '핵심 지표', '상세 활동 로그', '수집·AI 처리 현황', '검토·실패 기록', '원문·모델 실행', '가입 사용자', '운영 감사 로그']) {
       expect(screen.queryByRole('region', {name})).toBeNull();
     }
     expect(screen.queryByRole('button', {name: 'CSV 저장'})).toBeNull();
@@ -255,7 +256,7 @@ describe('one continuous operations page', () => {
     denySummary = true;
     fireEvent.click(screen.getByRole('button', {name: '새로고침'}));
     expect(await screen.findByRole('alert')).toHaveTextContent(status === 401 ? '로그인이 만료되었습니다' : '사용자 로그에 접근할 수 없습니다');
-    for (const name of ['사람들이 어디까지 이용했나요?', '핵심 지표', '상세 활동 로그', '수집·AI 처리 현황', '가입 사용자', '운영 감사 로그']) expect(screen.queryByRole('region', {name})).toBeNull();
+    for (const name of ['사람들이 어디까지 이용했나요?', '사이트 도착 요청', '핵심 지표', '상세 활동 로그', '수집·AI 처리 현황', '가입 사용자', '운영 감사 로그']) expect(screen.queryByRole('region', {name})).toBeNull();
     expect(screen.queryByText('Synthetic member')).toBeNull();
     expect(screen.queryByText('Synthetic audit reason')).toBeNull();
     expect(screen.queryByRole('button', {name: 'CSV 저장'})).toBeNull();

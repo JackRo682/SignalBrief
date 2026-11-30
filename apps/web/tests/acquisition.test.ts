@@ -11,6 +11,10 @@ describe('public discovery',()=>{
 });
 describe('acquisition data minimization and consent',()=>{
  it.each(['/search?q=secret','/company/123','/ops','/today','/auth/callback'])('does not send private routes %s',path=>expect(trafficPage(path)).toBeNull());
+ it.each([
+  ['/disclosures/kakao','public_filings_ad'],['/disclosures','public_filings'],['/disclosures/20261130000001','public_filing_detail'],
+ ])('includes actual public disclosure route %s using only its fixed label',(path,page)=>expect(trafficPage(path)).toBe(page));
+ it.each(['/public_filings_ad','/public_filings','/public_filing_detail','/disclosures/123','/disclosures/20261130000001?q=private'])('does not confuse payload labels or malformed disclosure URLs with routes: %s',path=>expect(trafficPage(path)).toBeNull());
  it('classifies known sources without returning raw queries or hosts',()=>{expect(trafficSource('https://signalbrief.online/?utm_source=geeknews&email=private','')).toBe('geeknews');expect(trafficSource('https://signalbrief.online/','https://news.hada.io/topic?id=123')).toBe('geeknews');expect(trafficSource('https://signalbrief.online/','https://private.example/user')).toBe('other');expect(trafficSource('https://signalbrief.online/','https://google.com.evil.example/')).toBe('other');expect(trafficSource('https://signalbrief.online/?utm_source=person@email.com','')).toBe('other');});
  it('retains the Kakao first-touch category without sending campaign details',()=>{
   expect(trafficSource('https://signalbrief.online/?utm_source=KAKAO&utm_medium=display&utm_content=filings_a','')).toBe('kakao');
@@ -27,5 +31,17 @@ describe('acquisition data minimization and consent',()=>{
  it('honors browser tracking protection',async()=>{Object.defineProperty(navigator,'doNotTrack',{configurable:true,value:'1'});expect(chooseConsent(true)).toBe(false);await recordAcquisition('page_view','home');expect(fetch).not.toHaveBeenCalled();Object.defineProperty(navigator,'doNotTrack',{configurable:true,value:undefined});});
  it('does not break signup when analytics is unreachable',async()=>{chooseConsent(true);vi.mocked(fetch).mockRejectedValue(new Error('offline'));await expect(recordAcquisition('signup_start','signup')).resolves.toBe(false);});
  it('withdraws and retries a failed erasure without collecting more',async()=>{chooseConsent(true);vi.mocked(fetch).mockRejectedValue(new Error('offline'));chooseConsent(false);await erasePending();expect(readConsent()).toMatchObject({choice:'no',erase:expect.any(Object)});vi.mocked(fetch).mockResolvedValue(new Response('{}'));await erasePending();expect(readConsent()).toEqual({choice:'no',at:expect.any(Number)});});
+ it('requests durable erasure even if writing withdrawal to storage fails',async()=>{
+  chooseConsent(true);const grant=readConsent();if(grant?.choice!=='yes')throw new Error('missing grant');
+  const writes=vi.spyOn(Storage.prototype,'setItem').mockImplementation(()=>{throw new Error('blocked');});
+  expect(chooseConsent(false)).toBe(false);
+  expect(JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body))).toEqual({action:'erase',...grant.identity});
+  await erasePending();
+  writes.mockRestore();
+  // A fresh choice cannot revive an identity whose erasure was already requested.
+  expect(chooseConsent(true)).toBe(true);
+  const renewed=readConsent();expect(renewed?.choice).toBe('yes');
+  if(renewed?.choice==='yes')expect(renewed.identity.visitor_id).not.toBe(grant.identity.visitor_id);
+ });
  it('expires consent and ignores corrupt storage',()=>{localStorage.setItem(CONSENT_KEY,'{');expect(readConsent()).toBeNull();localStorage.setItem(CONSENT_KEY,JSON.stringify({choice:'no',at:Date.now()-91*86400000}));expect(readConsent()).toBeNull();});
 });

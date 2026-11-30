@@ -6,6 +6,7 @@ import {trafficSummary, type TrafficSummary} from './contracts';
 import {fetchTrafficReport, TrafficReportError} from './report-client';
 import {deviceLabels, downloadCsv, koreanTime, percentage, sourceLabels, sumJourneys, trafficCsv} from './report';
 import DisclosurePanel from './disclosure-panel';
+import ArrivalsPanel from './arrivals-panel';
 import ComparisonPanel from './comparison-panel';
 import SessionsPanel from './sessions-panel';
 import JourneyPanel from './journey-panel';
@@ -28,7 +29,7 @@ function MeasurementCoverage({data}: {data: TrafficSummary}) {
     ['화면 활성 시간', data.measurement?.first_surface_at],
   ] as const;
   return <section className="traffic-report-card" aria-labelledby="traffic-coverage-title">
-    <div className="traffic-card-heading"><div><h3 id="traffic-coverage-title">광고 클릭과 방문 기록의 측정 범위</h3><p id="traffic-coverage-intro">이 보고서는 수집에 동의하고 기록이 전송된 브라우저의 이용을 보여줍니다.</p></div>
+    <div className="traffic-card-heading"><div><h3 id="traffic-coverage-title">광고 클릭과 방문 기록의 측정 범위</h3><p id="traffic-coverage-intro">브라우저·세션 통계는 수집에 동의하고 기록이 전송된 브라우저의 이용을 보여줍니다. 위 사이트 도착 요청과 수집 기준이 다릅니다.</p></div>
       <a className="button secondary" href={ga4Reports.realtime} target="_blank" rel="noopener noreferrer">GA4 실시간 ↗</a></div>
     <p><strong>방문 브라우저 수는 광고 클릭 수나 실제 사람 수와 다릅니다.</strong> 같은 브라우저의 반복 방문은 기간 내 한 번으로 집계합니다. 동의 전 방문, 추적 차단, 전송되지 않은 활동은 포함되지 않습니다.</p>
     <div className="traffic-table-scroll"><table aria-label="보관 기간 내 측정 항목별 첫 관측"><thead><tr><th>측정 항목</th><th>보관 중인 첫 기록 · 한국 시간</th></tr></thead><tbody>
@@ -103,12 +104,12 @@ export default function AcquisitionPanel({from, to, revision = 0, onDenied}: {fr
   const [autoRefresh, setAutoRefresh] = useState(true), refreshEnabled = useRef(true), deniedKey = useRef<string | null>(null);
   const allowed = !!token && !!me?.is_admin && !auth.loading && !auth.error;
   const key = JSON.stringify([from, to, revision, attempt, token, me?.id, allowed]);
-  const [result, setResult] = useState<{key: string; data?: TrafficSummary; error?: string}>({key: ''});
+  const [result, setResult] = useState<{key: string; data?: TrafficSummary; error?: string; denied?: boolean}>({key: ''});
   const [previous, setPrevious] = useState<{key: string; data?: TrafficSummary}>({key: ''});
   const onLoaded = useCallback((data: TrafficSummary | undefined) => setPrevious({key, data}), [key]);
   const onAccessDenied = useCallback((message: string, status?: number) => {
     deniedKey.current = key;
-    setResult({key, error: message}); setPrevious({key: ''});
+    setResult({key, error: message, denied: true}); setPrevious({key: ''});
     if (status === 401 || status === 403) onDenied?.(status);
   }, [key, onDenied]);
   useEffect(() => {
@@ -138,10 +139,12 @@ export default function AcquisitionPanel({from, to, revision = 0, onDenied}: {fr
   return <section id="traffic-analytics" className="traffic-panel traffic-dashboard overview-section" aria-labelledby="traffic-title">
     <header className="traffic-report-header"><div><p className="traffic-eyebrow">PRODUCT ANALYTICS</p><h2 id="traffic-title">사람들이 어디까지 이용했나요?</h2><p>방문부터 화면 이동, 인증 시도와 기능 이용까지 실제로 관측한 행동을 확인하세요.</p></div>
       <button type="button" className="button secondary" disabled={!data} onClick={() => data && downloadCsv(trafficCsv(data, {from, to}, previous.key === key ? previous.data : undefined), `signalbrief-analytics-${from}-${to}.csv`)}><span aria-hidden="true">↓</span> CSV 저장</button></header>
-    <div className="traffic-status"><label className="traffic-status-label"><input type="checkbox" checked={autoRefresh} onChange={event => {refreshEnabled.current = event.currentTarget.checked; setAutoRefresh(event.currentTarget.checked);}}/>30초마다 방문 통계 갱신</label><span>이 탭이 보일 때 요약만 갱신합니다.</span></div>
+    <div className="traffic-status"><label className="traffic-status-label"><input type="checkbox" checked={autoRefresh} onChange={event => {refreshEnabled.current = event.currentTarget.checked; setAutoRefresh(event.currentTarget.checked);}}/>30초마다 방문 통계 갱신</label><span>이 탭이 보일 때 도착 요청과 방문 요약을 갱신합니다.</span></div>
+    <ArrivalsPanel from={from} to={to} revision={revision + attempt} autoRefresh={autoRefresh} authorizationLost={result.key === key && result.denied === true} onAccessDenied={onAccessDenied}/>
     {!data && !error && <div className="traffic-loading" role="status"><span className="traffic-loading-dot"/>방문 통계를 불러오는 중입니다.</div>}
     {error && <div className="traffic-report-error" role="alert"><p>{error}</p><button type="button" className="button secondary" onClick={() => setAttempt(value => value + 1)}>다시 조회</button></div>}
     {data && <>
+      <h3 className="traffic-consented-heading">동의한 브라우저의 상세 이용</h3>
       <div className="traffic-status"><span className="traffic-status-label"><i/>{data.totals.visitors || totals?.sessions ? '실제 수집 기록 연결' : '관측 데이터 수집 대기'}</span><span>선택적 동의 브라우저 · 최근 90일 보관</span><Link href="/privacy#analytics">수집 범위·설정 ↗</Link></div>
       <div className="traffic-kpis">{[
         {title: '방문 브라우저', value: data.totals.visitors, unit: '개', note: '동의한 공개 방문·가입 브라우저 · 기간 내 중복 제거'},
@@ -158,7 +161,7 @@ export default function AcquisitionPanel({from, to, revision = 0, onDenied}: {fr
       <SessionsPanel from={from} to={to} revision={revision + attempt} onAccessDenied={onAccessDenied}/>
       <div className="traffic-deep-reports"><SurfacePanel data={data}/><JourneyPanel data={data}/>{data.product && <ProductFunnelPanel data={data.product}/>}</div>
       <ComparisonPanel data={data} range={{from, to}} revision={revision + attempt} onLoaded={onLoaded} onAccessDenied={onAccessDenied}/>
-      <footer className="traffic-measurement-notes"><h3>수치 읽는 방법</h3><p>이 보고서는 수집에 동의한 브라우저의 관측 기록입니다. 동의 거절, 추적 차단, 전송 실패로 빠진 방문을 포함한 전체 방문자 수는 아닙니다. 인증된 운영자와 QA 표시가 있는 방문은 수집에서 제외합니다.</p><p>이메일·IP·검색어·질문·키 입력 내용과 화면 녹화는 이 내부 분석에 저장하지 않습니다. 브라우저 식별자는 사람을 식별하지 않으며 동의를 철회하면 연결된 기록 삭제를 요청합니다.</p>
+      <footer className="traffic-measurement-notes"><h3>수치 읽는 방법</h3><p>브라우저·세션·상세 행동 통계는 수집에 동의한 브라우저의 관측 기록입니다. 동의 거절, 추적 차단, 전송 실패로 빠진 방문을 포함한 전체 방문자 수는 아닙니다. 이 동의 기반 통계에서는 인증된 운영자와 QA 표시가 있는 방문을 수집에서 제외합니다.</p><p>이메일·IP·검색어·질문·키 입력 내용과 화면 녹화는 이 내부 분석에 저장하지 않습니다. 브라우저 식별자는 사람을 식별하지 않으며 동의를 철회하면 연결된 기록 삭제를 요청합니다.</p>
         <p>조회 시각: <time dateTime={data.generated_at}>{koreanTime(data.generated_at)}</time> (한국 시간)</p></footer>
     </>}
   </section>;

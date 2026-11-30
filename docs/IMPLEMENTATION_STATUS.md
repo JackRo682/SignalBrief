@@ -1,3 +1,5 @@
+The `/ops` traffic report separates identifier-free server document requests from opted-in browsers and sessions. Public disclosure routes now participate in acquisition and screen-time measurement, and product actions share bounded delivery retries. The [traffic observability report](TRAFFIC_OBSERVABILITY_2026-11-30.md) records the six-session diagnosis, metric definitions, verification and rollout order.
+
 The two-service dashboard at `/ops/release-impact` compares visits around the November 30 rollout. SignalBrief uses its production release instant and its consented pre-login log. Prism uses daily aggregate counts, separates the transition date by actual entry screen, and reports the last successful snapshot. Neither source shares raw identifiers across sites.
 
 > **2026-11-30 · visitor tracking reliability:** Consented events gain bounded retries and earlier exposure checkpoints; the admin summary refreshes every 30 seconds. Expanded public GA4 navigation, button and scroll measurements require renewed consent. Collection limits, custom dimensions and separate release gates are recorded in [the tracking report](VISITOR_TRACKING_RELIABILITY_2026-11-30.md).

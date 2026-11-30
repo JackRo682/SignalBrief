@@ -1,5 +1,6 @@
 import {z} from 'zod';
-export const pages=['home','about','features','sources','pricing','customers','privacy','terms','disclaimer','signup','login','onboarding'] as const;
+import {disclosureScreen} from './disclosure-routes';
+export const pages=['home','about','features','sources','pricing','customers','privacy','terms','disclaimer','signup','login','onboarding','public_filings_ad','public_filings','public_filing_detail'] as const;
 export const sources=['direct','google','naver','kakao','disquiet','geeknews','youtube','x','other'] as const;
 export const kinds=['page_view','signup_start','signup_requested','signup_complete','onboarding_complete'] as const;
 const identity={visitor_id:z.uuid(),secret:z.string().regex(/^[a-f0-9]{64}$/)};
@@ -78,12 +79,13 @@ export type TrafficSessions=z.infer<typeof trafficSessions>;
 export type TrafficSessionsRequest=z.infer<typeof trafficSessionsRequest>;
 export type TrafficKind=typeof kinds[number];
 export type TrafficPage=typeof pages[number];
-export function trafficPage(path:string):TrafficPage|null{const name=path==='/'?'home':path.slice(1);return (pages as readonly string[]).includes(name)&&name!=='onboarding'?name as TrafficPage:null;}
+export function trafficPage(path:string):TrafficPage|null{const disclosure=disclosureScreen(path);if(disclosure)return disclosure.page;const name=path==='/'?'home':path.slice(1);return (pages as readonly string[]).includes(name)&&name!=='onboarding'&&!name.startsWith('public_filing')?name as TrafficPage:null;}
 export function trafficSource(href:string,referrer:string):typeof sources[number]{
  try{
   const current=new URL(href),utm=current.searchParams.get('utm_source')?.toLowerCase();
   const explicit:Record<string,typeof sources[number]>={google:'google',naver:'naver',kakao:'kakao',disquiet:'disquiet',geeknews:'geeknews',youtube:'youtube',twitter:'x',x:'x'};
   if(utm)return explicit[utm]??'other';
+  if(current.pathname==='/disclosures/kakao')return 'kakao';
   if(!referrer)return 'direct';const ref=new URL(referrer);if(ref.origin===current.origin)return 'direct';
   const host=ref.hostname.toLowerCase();
   if(['google.com','google.co.kr','google.co.uk','google.de','google.co.jp','google.fr','google.ca','google.com.au'].some(domain=>host===domain||host.endsWith('.'+domain)))return 'google';

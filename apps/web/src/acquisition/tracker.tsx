@@ -24,17 +24,19 @@ export default function AcquisitionTracker(){
  useLayoutEffect(()=>{syncTrafficAccount(auth.token,auth.me?.is_admin===true);},[auth.token,auth.me?.is_admin]);
  useLayoutEffect(()=>{syncProductAccount({token:auth.token,analyticsConsent:auth.me?.analytics_consent===true,isAdmin:auth.me?.is_admin!==false,isDemo:auth.me?.demo_mode!==false});},[auth.token,auth.me?.analytics_consent,auth.me?.is_admin,auth.me?.demo_mode]);
  usePreloginJourney(path,state.consent,!auth.loading&&!auth.token&&!auth.me&&auth.config?.demo_mode===false,Boolean(auth.token||auth.me),disclosureReady);
- useSurfaceTracking(path,state.consent,auth.token,auth.me?.analytics_consent===true&&!auth.me?.demo_mode,Boolean(auth.me?.is_admin),productChoice);
+ useSurfaceTracking(path,state.consent,auth.token,auth.me?.analytics_consent===true&&!auth.me?.demo_mode,Boolean(auth.me?.is_admin),productChoice,disclosureReady);
  useLayoutEffect(()=>{rememberEntrySource();},[]);
  useEffect(()=>{const sync=()=>{setGoogleChoice(consentChoice());setProductChoice(productConsentChoice());setState({ready:true,consent:readConsent(),blocked:privacySignal()});};sync();void erasePending();
   window.addEventListener('sb:traffic-consent',sync);window.addEventListener('storage',sync);window.addEventListener('sb:google-consent',sync);window.addEventListener('sb:product-consent',sync);
   return()=>{window.removeEventListener('sb:traffic-consent',sync);window.removeEventListener('storage',sync);window.removeEventListener('sb:google-consent',sync);window.removeEventListener('sb:product-consent',sync);};
  },[]);
  useEffect(()=>{if(!page||state.consent?.choice!=='yes'||state.blocked||auth.me?.is_admin){lastView.current=null;return;}
-  const key=state.consent.identity.visitor_id+'/'+page;if(lastView.current?.key===key)return;
+  if(!disclosureReady)return;
+  // The local path differentiates detail-to-detail navigation; only its fixed page label is sent.
+  const key=state.consent.identity.visitor_id+'/'+path;if(lastView.current?.key===key)return;
   const view={key,delivered:false};lastView.current=view;
   void recordAcquisition('page_view',page,auth.token,{onDelivered:()=>{view.delivered=true;},onDiscarded:()=>{if(lastView.current===view)lastView.current=null;}});
- },[page,state,auth.token,auth.me?.is_admin]);
+ },[page,path,state,auth.token,auth.me?.is_admin,disclosureReady]);
  useEffect(()=>{if(state.consent?.choice!=='yes'||state.blocked||!auth.token||!auth.me||auth.me.is_admin)return;
   for(const kind of ['signup_complete',...(auth.me.onboarding_completed?['onboarding_complete']:[])] as const){
    const key=`${state.consent.identity.visitor_id}/${auth.me.id}/${kind}`;if(completed.current.has(key))continue;completed.current.add(key);

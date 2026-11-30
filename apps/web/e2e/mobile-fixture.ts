@@ -5,6 +5,8 @@ import {answerSchema, calendarSchema, detailSchema, eventSchema, meSchema, notif
 import {catalogSchema, companyDetailSchema, contentNotificationsSchema, documentDetailSchema, defaults, preferenceSchema, resourceSchema, workspaceRequest, type Preferences, type Resource, type WorkspaceRequest} from '../src/workspace/contracts';
 import {homeSnapshotSchema} from '../src/redesign/home-snapshot-contract';
 import {koreaDate, rangeStart} from '../src/redesign/dashboard-contract';
+import {sources} from '../src/acquisition/contracts';
+import {emptyArrivalsFixture} from './admin-overview-fixture';
 
 // All prices, disclosures, accounts and mutations below are synthetic, local to this E2E suite.
 // The browser never reads or writes a production account or a live financial provider.
@@ -101,6 +103,15 @@ export async function mobileFixture(page: Page, options: Options = {}) {
     await route.fallback();
   });
   await page.route('**/api/auth-config', route => route.fulfill({json: {url: 'https://test-project.supabase.co', publishableKey: 'sb_publishable_isolated_fixture'}}));
+  await page.route('**/api/traffic/arrivals?**', async route => {
+    const request = route.request(), query = Object.fromEntries(new URL(request.url()).searchParams);
+    const parsed = z.object({from: z.iso.date(), to: z.iso.date(), source: z.enum(['all', ...sources])}).strict().safeParse(query);
+    if (request.method() !== 'GET' || request.headers().authorization !== 'Bearer ' + token || !parsed.success) {
+      await unknown(route, 'invalid arrival-report request'); return;
+    }
+    if (!state.profile.is_admin) {await route.fulfill({status: 403, json: {error: 'admin_required'}}); return;}
+    await route.fulfill({json: emptyArrivalsFixture(fixtureNow)});
+  });
   await page.route('**/api/company-profile?**',route=>route.fulfill({json:{status:'not_available',profile:null}}));
   await page.route('**/api/us/company-financials**',async route=>{
     const request=route.request();
