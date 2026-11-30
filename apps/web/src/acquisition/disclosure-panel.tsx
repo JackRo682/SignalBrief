@@ -25,7 +25,7 @@ export default function DisclosurePanel({from,to,revision=0,authorizationLost=fa
     if(controller.signal.aborted)return;
     if(error){
      if(status===401||status===403){setDenied(scope);onAccessDenied?.('관리자 인증을 다시 확인해 주세요.',status);return;}
-     throw new Error(status===401||status===403?'관리자 인증을 다시 확인해 주세요.':'공개 공시 통계를 불러오지 못했습니다.');
+     throw new Error('공개 공시 통계를 불러오지 못했습니다.');
     }
     const parsed=disclosureReport.safeParse(data);
     if(!parsed.success)throw new Error('공개 공시 통계 응답을 확인하지 못했습니다.');
