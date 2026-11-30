@@ -1,4 +1,4 @@
-import {cleanup, renderHook} from '@testing-library/react';
+import {act, cleanup, renderHook} from '@testing-library/react';
 import {afterEach, expect, it, vi} from 'vitest';
 import {chooseConsent, readConsent} from '../src/acquisition/client';
 import {useSurfaceTracking} from '../src/acquisition/surface-tracker';
@@ -58,4 +58,25 @@ it('saves an early five-second checkpoint before the normal fifteen-second caden
  expect(sent.map(event=>event.active_ms)).toEqual([0,5000]);
  expect(sent[1].id).toBe(sent[0].id);
  view.unmount();chooseConsent(false);vi.clearAllTimers();vi.useRealTimers();
+});
+
+it('measures successful disclosure content and resumes the same exposure after it is hidden',async()=>{
+ let now=0;
+ vi.spyOn(performance,'now').mockImplementation(()=>now);
+ vi.spyOn(document,'hasFocus').mockReturnValue(true);
+ vi.spyOn(document,'visibilityState','get').mockReturnValue('visible');
+ const transport=vi.fn<typeof fetch>().mockImplementation(async()=>new Response('{}'));vi.stubGlobal('fetch',transport);
+ chooseConsent(true);
+ const view=renderHook(({ready})=>useSurfaceTracking('/disclosures/20261130000001',readConsent(),null,false,false,null,ready),{initialProps:{ready:false}});
+ expect(transport).not.toHaveBeenCalled();
+ view.rerender({ready:true});await act(async()=>{await Promise.resolve();});
+ now=1000;view.rerender({ready:false});
+ now=2000;view.rerender({ready:true});
+ now=3000;view.unmount();
+ const payloads=transport.mock.calls.map(([,init])=>JSON.parse(String(init?.body)));
+ expect(payloads.length).toBeGreaterThan(1);
+ expect(payloads.every(event=>event.surface==='public_filing_detail')).toBe(true);
+ expect(new Set(payloads.map(event=>event.id)).size).toBe(1);
+ expect(payloads.at(-1).active_ms).toBe(2000);
+ expect(JSON.stringify(payloads)).not.toContain('20261130000001');
 });

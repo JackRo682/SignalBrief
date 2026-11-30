@@ -1,6 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {act, cleanup, renderHook} from '@testing-library/react';
-import {chooseConsent, recordAcquisition} from '../src/acquisition/client';
+import {chooseConsent, recordAcquisition, syncTrafficAccount} from '../src/acquisition/client';
 import {productRecord} from '../src/acquisition/contracts';
 import {PRODUCT_CONSENT_KEY, productConsentChoice, recordProductAction, setProductConsent, syncProductAccount} from '../src/acquisition/product-client';
 import {enqueueTraffic} from '../src/acquisition/queue';
@@ -15,11 +15,12 @@ vi.mock('@/components/auth', () => ({useAuth: () => hookAuth}));
 const account = {token: 'synthetic-token-only', analyticsConsent: true, isAdmin: false, isDemo: false};
 beforeEach(() => {
   localStorage.clear();
+  syncTrafficAccount(account.token,false);
   syncProductAccount(account);
   hookAuth.token=account.token; hookAuth.me={analytics_consent:true,is_admin:false,demo_mode:false};
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ok: true, recorded: true}))));
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+afterEach(() => { cleanup();chooseConsent(false);vi.useRealTimers();vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 const optIn = () => { expect(chooseConsent(true)).toBe(true); expect(setProductConsent(true)).toBe(true); };
 
 describe('first-party product consent and transport', () => {
@@ -153,10 +154,42 @@ describe('first-party product consent and transport', () => {
   });
   it('fails quietly if collection is blocked, offline or rejected', async () => {
     optIn();
-    vi.mocked(fetch).mockRejectedValueOnce(new Error('offline'));
+    vi.mocked(fetch).mockRejectedValue(new Error('offline'));
     expect(await recordProductAction('search_used', {screen: 'search'}, account)).toBe(false);
-    vi.mocked(fetch).mockResolvedValueOnce(new Response('{}', {status: 403}));
+    setProductConsent(false);setProductConsent(true);
+    vi.mocked(fetch).mockResolvedValue(new Response('{}', {status: 403}));
     expect(await recordProductAction('search_used', {screen: 'search'}, account)).toBe(false);
+  });
+  it('retries transient product failures with the original event ID',async()=>{
+    optIn();
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(null,{status:503}));
+    expect(await recordProductAction('search_used',{screen:'search'},account)).toBe(true);
+    const payloads=vi.mocked(fetch).mock.calls.map(([,init])=>JSON.parse(String(init?.body)));
+    expect(payloads).toHaveLength(2);expect(payloads[1]).toEqual(payloads[0]);
+  });
+  it('does not report a server-declined measurement as recorded',async()=>{
+    optIn();vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ok:true,recorded:false})));
+    expect(await recordProductAction('search_used',{screen:'search'},account)).toBe(false);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+  it('rechecks account and product consent before reconnecting a failed event',async()=>{
+    vi.useFakeTimers();optIn();
+    vi.mocked(fetch).mockResolvedValue(new Response(null,{status:503}));
+    const initial=recordProductAction('search_used',{screen:'search'},account);
+    await vi.advanceTimersByTimeAsync(300);expect(await initial).toBe(false);
+    setProductConsent(false);
+    vi.mocked(fetch).mockClear();vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ok:true,recorded:true})));
+    window.dispatchEvent(new Event('online'));await vi.advanceTimersByTimeAsync(5000);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it('allows a slow acknowledged product event to complete without the former 2.5-second cutoff',async()=>{
+    vi.useFakeTimers();optIn();let finish!:(response:Response)=>void;
+    vi.mocked(fetch).mockImplementation(()=>new Promise(resolve=>{finish=resolve;}));
+    const result=recordProductAction('event_detail_view',{screen:'event_detail',event_kind:'published'},account);
+    await vi.advanceTimersByTimeAsync(8000);
+    expect(vi.mocked(fetch).mock.calls[0][1]?.signal?.aborted).toBe(false);
+    finish(new Response(JSON.stringify({ok:true,recorded:true})));
+    expect(await result).toBe(true);
   });
 });
 

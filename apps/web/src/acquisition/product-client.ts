@@ -1,6 +1,5 @@
 import {productRecord, PRODUCT_CONSENT_VERSION} from './contracts';
-import {privacySignal, readConsent} from './client';
-import {enqueueTraffic} from './queue';
+import {enqueueTrafficDelivery, privacySignal, readConsent} from './client';
 
 export const PRODUCT_CONSENT_KEY = 'sb.product.analytics.v1';
 export {PRODUCT_CONSENT_VERSION};
@@ -88,22 +87,14 @@ export function recordProductAction(name: ProductEvent, parameters: ProductParam
     ...(parameters.event_kind ? {event_kind: parameters.event_kind} : {}),
   });
   if (!parsed.success) return Promise.resolve(false);
-  return enqueueTraffic(async () => {
+  const eligible = () => {
     const current = readConsent();
     const currentAccount = readAccount();
-    if (current?.choice !== 'yes' || current.identity.visitor_id !== consent.identity.visitor_id
-      || consentRevision !== initialConsentRevision || consentStamp() !== initialStamp
-      || productConsentChoice() !== 'granted' || privacySignal()
-      || accountRevision !== initialAccountRevision || !accountAllowed(currentAccount) || currentAccount.token !== account.token
-      || liveAccount && (!accountAllowed(liveAccount) || liveAccount.token !== account.token)) return false;
-    try {
-      const response = await fetch('/api/traffic', {
-        method: 'POST', headers: {'Content-Type': 'application/json', Authorization: `Bearer ${account.token}`},
-        body: JSON.stringify(parsed.data), keepalive: true, signal: AbortSignal.timeout(2500),
-      });
-      if (!response.ok) return false;
-      const result = await response.json();
-      return result?.recorded === true;
-    } catch { return false; }
-  });
+    return current?.choice === 'yes' && current.identity.visitor_id === consent.identity.visitor_id
+      && consentRevision === initialConsentRevision && consentStamp() === initialStamp
+      && productConsentChoice() === 'granted' && !privacySignal()
+      && accountRevision === initialAccountRevision && accountAllowed(currentAccount) && currentAccount.token === account.token
+      && (!liveAccount || accountAllowed(liveAccount) && liveAccount.token === account.token);
+  };
+  return enqueueTrafficDelivery(parsed.data, eligible, account.token, {requireRecorded:true});
 }

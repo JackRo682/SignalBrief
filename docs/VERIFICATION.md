@@ -1,3 +1,5 @@
+The November 30 [traffic observability change](TRAFFIC_OBSERVABILITY_2026-11-30.md) adds actual-migration PGlite cases and disposable PostgreSQL coverage for request counts, concurrent increments, capability checks, administrator session/MFA enforcement, disclosure-only traffic and withdrawal. Browser QA and deployment identity are separate release gates.
+
 The November 30 release comparison at `/ops/release-impact` uses a server-checked admin/MFA report. The regression cases cover the KST cutover, missing denominators, first-screen cohorts, authorization loss, mixed-day exclusion and a stable two-pass read of Prism events. Run `node --test scripts/prism_release_rollup.test.mjs` as well as the full repository checks.
 
 > **2026-11-30 · visitor tracking reliability:** Consented events gain bounded retries and earlier exposure checkpoints; the admin summary refreshes every 30 seconds. Expanded public GA4 navigation, button and scroll measurements require renewed consent. Collection limits, custom dimensions and separate release gates are recorded in [the tracking report](VISITOR_TRACKING_RELIABILITY_2026-11-30.md).

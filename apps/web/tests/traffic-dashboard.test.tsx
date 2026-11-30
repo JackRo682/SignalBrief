@@ -2,6 +2,8 @@ import {act,cleanup,fireEvent,render,screen,waitFor,within} from '@testing-libra
 import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
 const auth=vi.hoisted(()=>({token:'synthetic-admin-token' as string|null,me:{id:'synthetic-admin',is_admin:true},loading:false,error:null as string|null}));
 vi.mock('@/components/auth',()=>({useAuth:()=>auth}));
+// Arrival fetching has its own integration suite; keep these exact lifecycle assertions scoped to the consented report.
+vi.mock('@/acquisition/arrivals-panel',()=>({default:()=>null}));
 import ComparisonPanel from '../src/acquisition/comparison-panel';
 import SessionsPanel from '../src/acquisition/sessions-panel';
 import AcquisitionPanel from '../src/acquisition/panel';

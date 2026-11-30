@@ -6,6 +6,7 @@ import AcquisitionPanel from '../src/acquisition/panel';
 
 const mock=vi.hoisted(()=>({token:'synthetic-admin' as string|null,admin:true,rpc:vi.fn(),initialize:vi.fn()}));
 vi.mock('@/components/auth',()=>({useAuth:()=>({token:mock.token,me:{id:'synthetic-id',is_admin:mock.admin},loading:false,error:null})}));
+vi.mock('@/acquisition/arrivals-panel',()=>({default:()=>null}));
 vi.mock('@/lib/supabase',()=>({initializeSupabase:mock.initialize}));
 const range={from:'2026-11-20',to:'2026-11-26'};
 const report={measurement_started_at:'2026-11-20T00:00:00Z',total:1234,landing_sessions:10,detail_sessions:4,public_sessions:20,public_detail_sessions:8,days:[]};

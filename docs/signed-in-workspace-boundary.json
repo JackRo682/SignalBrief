@@ -197,7 +197,14 @@
     "apps/web/src/acquisition/disclosure-panel.tsx",
     "apps/web/src/acquisition/disclosure-routes.ts",
     "apps/web/src/server/public-disclosures.ts",
-    "apps/web/src/lib/disclosure-navigation.ts"
+    "apps/web/src/lib/disclosure-navigation.ts",
+    "apps/web/src/proxy.ts",
+    "apps/web/src/acquisition/arrivals-panel.tsx",
+    "apps/web/src/acquisition/arrivals-report.ts",
+    "apps/web/src/app/api/traffic/arrivals",
+    "apps/web/src/lib/traffic-document.ts",
+    "apps/web/src/server/traffic-arrivals.ts",
+    "supabase/migrations/20261130111342_traffic_arrival_observability.sql"
   ],
   "protected_files": {
     "apps/web/src/admin-logs/client.ts": "652ce7e53eba31a809ccdff087fa98089bf1f111281d725896f588edc82e65e0",
@@ -260,7 +267,7 @@
     "apps/web/src/components/marketing/header.tsx": "c50a27950fb487b8225e79149c086f5a867212cff7f21ed9b03f94b983d4bff6",
     "apps/web/src/components/marketing/interactive.tsx": "5f594bd9b4add02866c9e7d411800392e094638ffbf8e56dd290869f04db3b52",
     "apps/web/src/components/marketing/layout.tsx": "04a33a9f8c3bd00b44f2780a082caf3e5c1d85fce30122cdbde467a3e16fdb66",
-    "apps/web/src/components/marketing/legal-reference.tsx": "41a2ec886ab5ec42cb3226e19f615c2bb3ed8210bd75898b93903e0907dc068d",
+    "apps/web/src/components/marketing/legal-reference.tsx": "2cc5ed2c871ee388f2152e5f76216598ab0c86880bee9f226c4c5df8f66ed826",
     "apps/web/src/components/marketing/legal.tsx": "e324d38cae829336c5b8d54fd209f6835d1f3de3d4a27f8c6d88625250513514",
     "apps/web/src/components/marketing/marketing.css": "f5edeae90633c5db20dc35548c0455d89d996b6aae1e9b84e454cfe5f4a7bcd0",
     "apps/web/src/components/marketing/reference-pages.tsx": "a432e359bdcd85b5467cf94a4bdeca4e433c2ca749430547a84fb50ce9c9e566",
@@ -307,24 +314,24 @@
     "apps/web/src/screens/ops-document.tsx": "c397e426e84b623a3706eb1815f86f512b742dac0f4e8093eb26f1322748b0c4",
     "apps/web/src/screens/ops-run.tsx": "e7a9fdec46f7685f327ae967bf5c817cfadad9448bb5ec5609f2b10276ed8252",
     "apps/web/src/screens/ops.tsx": "56250236ec473c19999af7154628106ae84edc4fdb8f55685904c9289412ff4d",
-    "apps/web/src/acquisition/client.ts": "d8062b5f7fa47f19484486673066db94b2ac331c5765a090d9132c7ca28c6f25",
-    "apps/web/src/acquisition/contracts.ts": "3fc374743e8ead817bcf5613ca34679453341e3c443093960660b5d753e15ddc",
-    "apps/web/src/acquisition/panel.tsx": "efb695ba2b245b7eb174032a20d58fbb3912e323ad44f6bca4b10e53a69df227",
-    "apps/web/src/acquisition/tracker.tsx": "ce61e9ed77c249c2bdcf22a42de38e509d0b4a36f71e7bbce93b8942efbd4036",
-    "apps/web/src/acquisition/traffic.css": "655136c870102b5969f177d5138b269214a5473de6a327e98e0a4f5707c3c3f2",
+    "apps/web/src/acquisition/client.ts": "98422d52873c301ab478af240c1430f7dfff5b52b9a043f6bffa076da78f968d",
+    "apps/web/src/acquisition/contracts.ts": "66ed17e78320ec134380183aa7a034af2e96ecc3901da082602764a72b6f0e7e",
+    "apps/web/src/acquisition/panel.tsx": "2eedb7a2e5962e27aeb7fe3e5b4c0d91822ea9cc26524b741fe0f7083621783a",
+    "apps/web/src/acquisition/tracker.tsx": "5a5bf125559f8a084c14dc1b9b99e0c0c77b42bfbe51e58be54d0f9ba308183c",
+    "apps/web/src/acquisition/traffic.css": "b687d7f176de313314e11dbc574c9d44109e726facf2664f803432a66afb7b0a",
     "apps/web/src/lib/public-seo.ts": "af2d59d7c0b7425b56cbfdb012d9237136a02575427d8962c00b9b2284e9be5d",
     "apps/web/src/app/sitemap.ts": "9b55ca0d6d02d6a0659e45df8855dc00b6b6ca39f3113a8456d9e09cba815f69",
     "apps/web/src/app/robots.ts": "906e3b34bd48513f348f25094bebad40e07259bedf3be23b6e7d31415a29012b",
     "apps/web/src/app/api/traffic/route.ts": "a2f49ca6b79589b3d48287a39dac8ae24222d0611cc81a2e9a1789e904d224f7",
     "apps/web/src/components/public-analytics.tsx": "fe7995f81f34d7d3e24512a0f102cbe66829d4f0d06c276b7ffe405aa3d1b4e2",
     "apps/web/src/lib/public-analytics.ts": "bcaf97954e6a0d39439fa461a423bce1d0114a52bf1619914ad2c9b7e0e5bf0a",
-    "apps/web/src/acquisition/product-client.ts": "ab804c0787d4d96d0e1590aceb2f9f4ccbed7c8340dd33e41a0f0536e05e6942",
+    "apps/web/src/acquisition/product-client.ts": "6bf3b32ac02cc9b546755418d38097336a9a25f32627f349fcf0405b08c5f397",
     "apps/web/src/acquisition/product-panel.tsx": "103554e684d517f60b5b0a6d4c4c9bc6d33b176a11914220e08848125cd3b0a1",
     "apps/web/src/acquisition/queue.ts": "454c4e828af75958901c6cd4397173e07bb6ef7b2dc4e14972301c9a3146bba3",
     "apps/web/src/lib/use-product-analytics.ts": "37dc50a3d4f5222266e8e36c30e9162a9c29dad1db3f9c664a024fb92f7e1037",
     "apps/web/src/acquisition/active-clock.ts": "aa6624c9a529c8451060e0765439d837e6500f28206bf2a3aab7b6b7a124109f",
-    "apps/web/src/acquisition/surface-tracker.ts": "207956e9e534d042391e0e0d418167c1a7a21fac3ff03c8b3e48c3c0c7557dbc",
-    "apps/web/src/acquisition/surface-panel.tsx": "fe2999bfba8b3ae5c262f7632af7e2d5318a1404d1dddaf9c83d1d9625146331",
+    "apps/web/src/acquisition/surface-tracker.ts": "ead314352420559798be16e99f563a3572dc9f717ff1a6f2c629b27a398f4dd3",
+    "apps/web/src/acquisition/surface-panel.tsx": "b317daf9c6e6f1acdedcd9d72fb964b972c7f84a3d53b6fe2652c92452d90b86",
     "apps/web/src/acquisition/prelogin-journey.ts": "c43349050d72be419468607c258726dd310d794e1dab8b07aea685b97a17dee3",
     "apps/web/src/acquisition/journey-panel.tsx": "0b0d385ea8bb1cc0f8875b56f54acb79487e2eb29a48946769b1e5f81b6170e4",
     "apps/web/src/acquisition/comparison-panel.tsx": "573cebf236e838f44096489266b53c830f47f96c7bab15ddc2258b6326fe08f1",
@@ -345,7 +352,14 @@
     "apps/web/src/acquisition/release-impact.ts": "ae340b3deff3b278ee04c3aa1f21d52c04f8aff54ab027a1e9948a73a800e24e",
     "apps/web/src/acquisition/release-impact.css": "495f34250304fb68b8728edc181a7cfe1f7eb5bf2e0a0f539ead2bbfe98e7141",
     "apps/web/src/acquisition/release-impact-page.tsx": "2424b9c1b53d1ca0e03471fb776e8ae7a2e0d626f2b21e596b87bc86efd17571",
-    "apps/web/src/app/(workspace)/ops/release-impact/page.tsx": "be1ee0b71c9af0a55332eaeda4bc373d63258fbc0dc960be91de54d42ef39f81"
+    "apps/web/src/app/(workspace)/ops/release-impact/page.tsx": "be1ee0b71c9af0a55332eaeda4bc373d63258fbc0dc960be91de54d42ef39f81",
+    "apps/web/src/proxy.ts": "2a40d346085dccecf5cf6ac9057eef02988398a1c51646b28b3b08c81d5800c6",
+    "apps/web/src/acquisition/arrivals-panel.tsx": "f8c23fef0be18ad9f45b16ac50a102a5ac15fefb10540d406e1cfcdc456e5e05",
+    "apps/web/src/acquisition/arrivals-report.ts": "df639e59cb0f0024b002af8496f82706bb65b635d83557625cc293cba071adc6",
+    "apps/web/src/app/api/traffic/arrivals/route.ts": "88016eb369451a35e1e5f467d1cab193103051f2e02ea7b1e493f935bdcd8c9f",
+    "apps/web/src/lib/traffic-document.ts": "e43a56ded2175a5118d4cd3f8a1872dc8947936edd819c80571a091eacc79e02",
+    "apps/web/src/server/traffic-arrivals.ts": "5431fe8b7c0f93f85922105a51e06ec95c2527def26b990ed0a093e51526c634",
+    "supabase/migrations/20261130111342_traffic_arrival_observability.sql": "940b1f8fe4afc1cb2b1a9e2fc2ff8fc6164de0a040906f0a16d7c5cd4dda412c"
   },
   "retained_files": {
     "apps/web/src/desktop/today-legacy.tsx": "f00178cb723ad8b0ab3ca646586f130861aa0b2a914fa8b01694bacea964e919",
@@ -1001,6 +1015,109 @@
         "scripts/prism_release_rollup.test.mjs",
         "docs/VERIFICATION.md"
       ]
+    },
+    {
+      "date": "2026-11-30",
+      "authorization": "The owner explicitly requested fixing the discrepancy between Kakao ad clicks and SignalBrief administrator logs, improving tracking precision, and deploying the changes. This revision covers anonymous operational document-request aggregates and existing consented acquisition/product reporting; it does not remove consent, privacy-signal, authentication or administrator protections.",
+      "production_baseline_commit": "535acc6438392b07c8af9afb5eec91f6bb2a2a82",
+      "normalization": "CRLF to LF, matching scripts/verify_workspace_scope.py",
+      "reviewed_files": {
+        "apps/web/src/acquisition/client.ts": {
+          "before_sha256": "d8062b5f7fa47f19484486673066db94b2ac331c5765a090d9132c7ca28c6f25",
+          "after_sha256": "98422d52873c301ab478af240c1430f7dfff5b52b9a043f6bffa076da78f968d",
+          "scope": "Bound consented event admission and retries; perform withdrawal erasure even if browser storage fails; preserve privacy-signal, consent, identity and administrator guards."
+        },
+        "apps/web/src/acquisition/contracts.ts": {
+          "before_sha256": "3fc374743e8ead817bcf5613ca34679453341e3c443093960660b5d753e15ddc",
+          "after_sha256": "66ed17e78320ec134380183aa7a034af2e96ecc3901da082602764a72b6f0e7e",
+          "scope": "Add fixed public disclosure page/surface categories and canonical route mapping; classify the dedicated Kakao landing when explicit source tags are absent."
+        },
+        "apps/web/src/acquisition/panel.tsx": {
+          "before_sha256": "efb695ba2b245b7eb174032a20d58fbb3912e323ad44f6bca4b10e53a69df227",
+          "after_sha256": "2eedb7a2e5962e27aeb7fe3e5b4c0d91822ea9cc26524b741fe0f7083621783a",
+          "scope": "Integrate the independent request-count report and clear dependent views on authorization loss; distinguish raw requests from consented browser and session counts."
+        },
+        "apps/web/src/acquisition/product-client.ts": {
+          "before_sha256": "ab804c0787d4d96d0e1590aceb2f9f4ccbed7c8340dd33e41a0f0536e05e6942",
+          "after_sha256": "6bf3b32ac02cc9b546755418d38097336a9a25f32627f349fcf0405b08c5f397",
+          "scope": "Route consented product measurements through bounded reliable delivery while rechecking live account and browser consent before each attempt."
+        },
+        "apps/web/src/acquisition/surface-panel.tsx": {
+          "before_sha256": "fe2999bfba8b3ae5c262f7632af7e2d5318a1404d1dddaf9c83d1d9625146331",
+          "after_sha256": "b317daf9c6e6f1acdedcd9d72fb964b972c7f84a3d53b6fe2652c92452d90b86",
+          "scope": "Reuse existing public disclosure and action labels for newly covered surfaces."
+        },
+        "apps/web/src/acquisition/surface-tracker.ts": {
+          "before_sha256": "207956e9e534d042391e0e0d418167c1a7a21fac3ff03c8b3e48c3c0c7557dbc",
+          "after_sha256": "ead314352420559798be16e99f563a3572dc9f717ff1a6f2c629b27a398f4dd3",
+          "scope": "Require successful disclosure-content readiness before exposure; keep one exposure identity across visibility changes."
+        },
+        "apps/web/src/acquisition/tracker.tsx": {
+          "before_sha256": "ce61e9ed77c249c2bdcf22a42de38e509d0b4a36f71e7bbce93b8942efbd4036",
+          "after_sha256": "5a5bf125559f8a084c14dc1b9b99e0c0c77b42bfbe51e58be54d0f9ba308183c",
+          "scope": "Include successfully loaded disclosure routes in acquisition and surface events; distinguish detail navigations locally without sending receipt IDs."
+        },
+        "apps/web/src/acquisition/traffic.css": {
+          "before_sha256": "655136c870102b5969f177d5138b269214a5473de6a327e98e0a4f5707c3c3f2",
+          "after_sha256": "b687d7f176de313314e11dbc574c9d44109e726facf2664f803432a66afb7b0a",
+          "scope": "Add responsive request-count report styles scoped to traffic report components."
+        },
+        "apps/web/src/components/marketing/legal-reference.tsx": {
+          "before_sha256": "41a2ec886ab5ec42cb3226e19f615c2bb3ed8210bd75898b93903e0907dc068d",
+          "after_sha256": "2cc5ed2c871ee388f2152e5f76216598ab0c86880bee9f226c4c5df8f66ed826",
+          "scope": "Describe identifier-free operational request aggregates, exclusions and retention separately from optional individual behavior analytics."
+        },
+        "apps/web/src/proxy.ts": {
+          "before_sha256": "4c11c214d162b616ecb48c32211e5e0dc6a1ba7267704089a1cee1b338295821",
+          "after_sha256": "2a40d346085dccecf5cf6ac9057eef02988398a1c51646b28b3b08c81d5800c6",
+          "scope": "After canonical/legacy redirects, enqueue one nonblocking production document-arrival write; retain existing disclosure-header behavior."
+        },
+        "apps/web/src/acquisition/arrivals-panel.tsx": {
+          "before_sha256": null,
+          "after_sha256": "f8c23fef0be18ad9f45b16ac50a102a5ac15fefb10540d406e1cfcdc456e5e05",
+          "scope": "Display authenticated request totals, KST dates, source filters, retention/coverage limits and CSV export without conflating requests with visitors."
+        },
+        "apps/web/src/acquisition/arrivals-report.ts": {
+          "before_sha256": null,
+          "after_sha256": "df639e59cb0f0024b002af8496f82706bb65b635d83557625cc293cba071adc6",
+          "scope": "Validate reconciled aggregate response dimensions and fetch/export the bounded owner report."
+        },
+        "apps/web/src/app/api/traffic/arrivals/route.ts": {
+          "before_sha256": null,
+          "after_sha256": "88016eb369451a35e1e5f467d1cab193103051f2e02ea7b1e493f935bdcd8c9f",
+          "scope": "Authenticate bounded report reads; delegate live owner/session/MFA checks to SQL; prevent caching and clear sensitive upstream error details."
+        },
+        "apps/web/src/lib/traffic-document.ts": {
+          "before_sha256": null,
+          "after_sha256": "e43a56ded2175a5118d4cd3f8a1872dc8947936edd819c80571a091eacc79e02",
+          "scope": "Classify only public HTML document GETs with fixed labels and exclude prefetch/RSC/known bots/QA/privacy-signal requests."
+        },
+        "apps/web/src/server/traffic-arrivals.ts": {
+          "before_sha256": null,
+          "after_sha256": "5431fe8b7c0f93f85922105a51e06ec95c2527def26b990ed0a093e51526c634",
+          "scope": "Write identifier-free aggregate counts with the existing server-only gateway capability, bounded timeout and no ambiguous-write retries."
+        },
+        "supabase/migrations/20261130111342_traffic_arrival_observability.sql": {
+          "before_sha256": null,
+          "after_sha256": "940b1f8fe4afc1cb2b1a9e2fc2ff8fc6164de0a040906f0a16d7c5cd4dda412c",
+          "scope": "Extend disclosure metric allowlists and add private aggregate counters with capability-guarded writes, existing owner/MFA read checks, atomic increments and retention."
+        }
+      },
+      "evidence": [
+        "docs/TRAFFIC_OBSERVABILITY_2026-11-30.md",
+        "apps/web/tests/acquisition-disclosure-coverage.test.tsx",
+        "apps/web/tests/traffic-delivery.test.ts",
+        "apps/web/tests/product-client.test.ts",
+        "apps/web/tests/surface-exposure.test.tsx",
+        "apps/web/tests/traffic-arrivals.test.ts",
+        "apps/web/tests/traffic-arrivals-route.test.ts",
+        "apps/web/tests/traffic-arrivals-sql.test.ts",
+        "apps/web/tests/arrivals-report.test.tsx",
+        "tests/test_traffic_arrival_postgres.py",
+        "apps/web/e2e/traffic-dashboard.spec.ts"
+      ],
+      "review_scope": "The existing scope verifier, negative tests, retained implementation hashes, disabled release flags and verified customer entry-point hashes remain unchanged. Only these reviewed source hashes and the additional protected source paths are updated. Generated runtime declarations, API exports, verification logs and test fixtures are not protected snapshots.",
+      "release_status": "Source and access-boundary review completed. Focused tests and release/deployment verification are recorded separately in the referenced report; this manifest update does not waive any release gate."
     }
   ]
 }

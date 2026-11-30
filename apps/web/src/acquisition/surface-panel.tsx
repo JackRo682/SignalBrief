@@ -1,6 +1,7 @@
 import type {TrafficSummary} from './contracts';
+import {pageLabels,stepLabels} from './report';
 const sources:Record<string,string>={kakao:'카카오',direct:'직접·내부 이동',naver:'네이버',google:'Google',disquiet:'디스콰이엇',geeknews:'GeekNews',youtube:'YouTube',x:'X',other:'기타'};
-const labels:Record<string,string>={home:'공개 홈',app_home:'앱 홈',today:'오늘',search:'검색',calendar:'캘린더',event_detail:'이벤트 상세',pricing:'요금',features:'기능 소개',sources:'출처',customers:'이용 대상',about:'소개',privacy:'개인정보',terms:'약관',disclaimer:'고지',signup:'가입',login:'로그인',search_used:'검색 실행',filter_used:'필터 변경',event_detail_click:'상세 클릭',event_detail_view:'상세 열람'};
+const labels:Record<string,string>={...pageLabels,...stepLabels};
 export default function SurfacePanel({data}:{data:TrafficSummary}){
   if(!data.surface_times)return null;
   return <section className="traffic-product-funnel"><h3>화면별 활성 체류 시간</h3>

@@ -10,5 +10,11 @@ describe('bounded Kakao landing attribution',()=>{
  });
  it('preserves explicit campaign source priority',()=>{
   expect(trafficSource('https://signalbrief.online/?utm_source=naver','https://m.daum.net/')).toBe('naver');
+  expect(trafficSource('https://signalbrief.online/disclosures/kakao?utm_source=naver','')).toBe('naver');
+ });
+ it('recognizes the dedicated Kakao entry when an in-app browser omits its referrer and tags',()=>{
+  expect(trafficSource('https://signalbrief.online/disclosures/kakao','')).toBe('kakao');
+  expect(trafficSource('https://signalbrief.online/disclosures/kakao','https://signalbrief.online/')).toBe('kakao');
+  expect(trafficSource('https://signalbrief.online/disclosures','')).toBe('direct');
  });
 });

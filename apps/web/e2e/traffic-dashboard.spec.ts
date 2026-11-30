@@ -5,14 +5,25 @@ import {emptyActivityFixture,overviewFixture} from './admin-overview-fixture';
 import {operationMetricKeys,operationsSnapshotSchema} from '../src/admin-logs/operations-contracts';
 import {trafficRequest,trafficSessions,trafficSummary} from '../src/acquisition/contracts';
 import {previousRange} from '../src/acquisition/report';
+import {arrivalsReport} from '../src/acquisition/arrivals-report';
 
 // All accounts and measurements are isolated fixtures. mobileFixture blocks
 // any unhandled external transport; this suite never contacts production.
 async function dashboardFixture(page:Page){
  const fixture=await mobileFixture(page);fixture.state.profile.is_admin=true;
- const control={sessionStatus:200,calls:[] as Record<string,unknown>[]};
+ const control={sessionStatus:200,arrivalStatus:200,calls:[] as Record<string,unknown>[],arrivalCalls:[] as Record<string,string>[]};
  await page.route('**/api/admin/overview',route=>route.fulfill({json:overviewFixture(route.request().postDataJSON(),false,fixtureNow)}));
  await page.route('**/api/admin/user-logs',route=>route.fulfill({json:emptyActivityFixture(fixtureNow)}));
+ await page.route('**/api/traffic/arrivals?**',async route=>{
+  const request=route.request();expect(request.method()).toBe('GET');expect(request.headers().authorization).toMatch(/^Bearer /);
+  const params=Object.fromEntries(new URL(request.url()).searchParams);control.arrivalCalls.push(params);
+  if(control.arrivalStatus!==200){await route.fulfill({status:control.arrivalStatus,json:{error:'synthetic-denial'}});return;}
+  const total=params.source==='all'?410:params.source==='kakao'?330:0;
+  await route.fulfill({json:arrivalsReport.parse({measurement_started_at:'2026-07-01T00:00:00Z',generated_at:fixtureNow,last_received_at:total?fixtureNow:null,total,
+   days:[{day:params.from,requests:total}],pages:total?[{page:'public_filings_ad',requests:total}]:[],
+   sources:params.source==='all'?[{source:'kakao',requests:330},{source:'direct',requests:80}]:total?[{source:'kakao',requests:330}]:[],
+  })});
+ });
  await page.route('**/api/traffic',async route=>{
   expect(route.request().headers().authorization).toMatch(/^Bearer /);
   const body=trafficRequest.parse(route.request().postDataJSON());control.calls.push(body);
@@ -53,6 +64,20 @@ test('admin analytics compares periods, exports CSV and explores consented paths
  await page.goto('/ops');
  const panel=page.getByRole('region',{name:'사람들이 어디까지 이용했나요?',exact:true});
  await expect(panel).toBeVisible();
+ const arrivals=panel.getByRole('region',{name:'사이트 도착 요청',exact:true});
+ await expect(arrivals.locator('.traffic-arrivals-total strong')).toHaveText('410회');
+ await expect(panel.getByRole('article',{name:'방문 브라우저',exact:true}).locator('strong')).toHaveText('12개');
+ await expect(panel.getByRole('article',{name:'로그인 전 세션',exact:true}).locator('strong')).toHaveText('10세션');
+ await expect(arrivals).toContainText('화면 표시 완료나 실제 사람 수를 뜻하지 않습니다');
+ await expect(arrivals.getByRole('table',{name:'페이지별 도착 요청'})).toContainText('공개 공시 광고 랜딩');
+ await arrivals.getByRole('combobox',{name:'도착 요청의 유입 경로'}).selectOption('kakao');
+ await expect(arrivals.locator('.traffic-arrivals-total strong')).toHaveText('330회');
+ expect(control.arrivalCalls.at(-1)).toEqual({from:await page.getByLabel('시작일',{exact:true}).inputValue(),to:await page.getByLabel('종료일',{exact:true}).inputValue(),source:'kakao'});
+ const arrivalsDownloadPromise=page.waitForEvent('download');
+ await arrivals.getByRole('button',{name:'도착 요청 CSV'}).click();
+ const arrivalsDownload=await arrivalsDownloadPromise,arrivalsPath=await arrivalsDownload.path();expect(arrivalsPath).not.toBeNull();
+ const arrivalsCsv=await readFile(arrivalsPath!,'utf8');expect(arrivalsCsv).toContain('"request_source","kakao","330"');expect(arrivalsCsv).toContain('not visitors, sessions, clicks or confirmed renders');
+ await arrivals.screenshot({path:info.outputPath(`synthetic-arrivals-${info.project.name}.png`),animations:'disabled'});
  for(const label of ['방문 브라우저','로그인 전 세션','순차 인증 시도','인증된 신규 가입'])await expect(panel.getByText(label,{exact:true}).first()).toBeVisible();
  const initialSummaries=control.calls.filter(call=>call.action==='summary');
  expect(initialSummaries.length).toBeGreaterThan(0);
@@ -80,6 +105,19 @@ test('admin analytics compares periods, exports CSV and explores consented paths
  expect(control.calls.at(-1)).toMatchObject({action:'sessions',source:'google',offset:0,limit:20});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBe(true);
  await panel.screenshot({path:info.outputPath(`synthetic-traffic-dashboard-${info.project.name}.png`),animations:'disabled'});
+ expect(fixture.state.unexpected).toEqual([]);expect(fixture.state.runtimeErrors).toEqual([]);
+});
+
+test('a denied arrival report clears every protected operations panel',async({page})=>{
+ const {fixture,control}=await dashboardFixture(page);
+ await page.goto('/ops');
+ const arrivals=page.getByRole('region',{name:'사이트 도착 요청',exact:true});
+ await expect(arrivals.locator('.traffic-arrivals-total strong')).toHaveText('410회');
+ control.arrivalStatus=403;
+ await arrivals.getByRole('button',{name:'도착 요청 새로 조회'}).click();
+ await expect(page.getByRole('main').getByRole('alert')).toContainText('사용자 로그에 접근할 수 없습니다');
+ await expect(arrivals).toHaveCount(0);
+ for(const name of ['사람들이 어디까지 이용했나요?','핵심 지표','상세 활동 로그','수집·AI 처리 현황','검토·실패 기록','원문·모델 실행','가입 사용자','운영 감사 로그'])await expect(page.getByRole('region',{name,exact:true})).toHaveCount(0);
  expect(fixture.state.unexpected).toEqual([]);expect(fixture.state.runtimeErrors).toEqual([]);
 });
 
