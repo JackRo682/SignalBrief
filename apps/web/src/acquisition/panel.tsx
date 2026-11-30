@@ -150,6 +150,7 @@ export default function AcquisitionPanel({from, to, revision = 0, onDenied}: {fr
         {title: '인증된 신규 가입', value: data.totals.signups, unit: '브라우저', note: `서버에서 확인 · 방문 대비 ${percentage(data.totals.signups, data.totals.visitors)}`},
       ].map(metric => <article className="traffic-kpi" key={metric.title} aria-label={metric.title}><h3>{metric.title}</h3><strong>{count(metric.value)}{metric.value !== undefined && <small>{metric.unit}</small>}</strong><p>{metric.note}</p></article>)}</div>
       <p className="traffic-context-note">동의 후 기록된 공개 페이지 조회 <strong>{count(data.totals.pageviews)}회</strong> · 광고 클릭 수·사람 수·브라우저 수·세션 수는 서로 다릅니다. 로그인 후 이용 통계는 아래 별도 영역에서 확인합니다.</p>
+      <p><Link className="button secondary" href="/ops/release-impact">업데이트 전후 비교 보기</Link></p>
       <MeasurementCoverage data={data}/>
       <DisclosurePanel key={key} from={from} to={to} revision={revision + attempt} onAccessDenied={onAccessDenied}/>
       <div className="traffic-report-grid"><JourneyOverview data={data}/><SignupOverview data={data}/></div>

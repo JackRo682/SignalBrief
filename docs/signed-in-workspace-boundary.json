@@ -309,7 +309,7 @@
     "apps/web/src/screens/ops.tsx": "56250236ec473c19999af7154628106ae84edc4fdb8f55685904c9289412ff4d",
     "apps/web/src/acquisition/client.ts": "d8062b5f7fa47f19484486673066db94b2ac331c5765a090d9132c7ca28c6f25",
     "apps/web/src/acquisition/contracts.ts": "3fc374743e8ead817bcf5613ca34679453341e3c443093960660b5d753e15ddc",
-    "apps/web/src/acquisition/panel.tsx": "23c590f365341933c0cab1a9943c4c54c7ff0ce6974fc315d8d8b21e5a2625b8",
+    "apps/web/src/acquisition/panel.tsx": "efb695ba2b245b7eb174032a20d58fbb3912e323ad44f6bca4b10e53a69df227",
     "apps/web/src/acquisition/tracker.tsx": "ce61e9ed77c249c2bdcf22a42de38e509d0b4a36f71e7bbce93b8942efbd4036",
     "apps/web/src/acquisition/traffic.css": "655136c870102b5969f177d5138b269214a5473de6a327e98e0a4f5707c3c3f2",
     "apps/web/src/lib/public-seo.ts": "af2d59d7c0b7425b56cbfdb012d9237136a02575427d8962c00b9b2284e9be5d",
@@ -341,7 +341,11 @@
     "apps/web/src/acquisition/disclosure-routes.ts": "e8af8e874030ba09e3f9da3a355bd98555202ba6a3fb0d237dca0e45e59ff7b7",
     "apps/web/src/acquisition/disclosure-visible.tsx": "78dbe4be94d4baf8e23148fe366d98bd7222da4599fc308ad617b73aee70b1b2",
     "apps/web/src/components/disclosures/filings-view.tsx": "7929680add8f151d4af62631713ddc7accf1c3328310de1087ac96d6ff40d387",
-    "apps/web/src/components/disclosures/filings.css": "513c9e296711621f9edfd7ec60561953ba2247d8dfc0eebd5901791c7dfdf9a9"
+    "apps/web/src/components/disclosures/filings.css": "513c9e296711621f9edfd7ec60561953ba2247d8dfc0eebd5901791c7dfdf9a9",
+    "apps/web/src/acquisition/release-impact.ts": "b33ec22011df4c54650c105f7ac760fc9f5e0e51d010b9405f27a705dd2f8ebf",
+    "apps/web/src/acquisition/release-impact.css": "495f34250304fb68b8728edc181a7cfe1f7eb5bf2e0a0f539ead2bbfe98e7141",
+    "apps/web/src/acquisition/release-impact-page.tsx": "1a22258fb6dc7d2ca4335e2209f6378cf6886f9a7d0e2ce61875e002d777cb45",
+    "apps/web/src/app/(workspace)/ops/release-impact/page.tsx": "32b2c7ebca1c39b531deacb68592ad06218fd9dd697686717ca8e73e31fe11c4"
   },
   "retained_files": {
     "apps/web/src/desktop/today-legacy.tsx": "f00178cb723ad8b0ab3ca646586f130861aa0b2a914fa8b01694bacea964e919",
@@ -963,6 +967,38 @@
         "apps/web/tests/disclosure-navigation.test.ts",
         "apps/web/tests/disclosure-analytics.test.tsx",
         "apps/web/tests/public-disclosure-sql.test.ts",
+        "docs/VERIFICATION.md"
+      ]
+    },
+    {
+      "date": "2026-11-30",
+      "authorization": "The owner requested a two-service administrator comparison of recorded behavior before and after the landing changes.",
+      "production_baseline_commit": "d2dcc6307aa7b86218ded00bdc878636d395f514",
+      "reviewed_files": {
+        "apps/web/src/acquisition/panel.tsx": {
+          "before_sha256": "23c590f365341933c0cab1a9943c4c54c7ff0ce6974fc315d8d8b21e5a2625b8",
+          "after_sha256": "efb695ba2b245b7eb174032a20d58fbb3912e323ad44f6bca4b10e53a69df227"
+        },
+        "apps/web/src/acquisition/release-impact.ts": {
+          "before_sha256": null,
+          "after_sha256": "b33ec22011df4c54650c105f7ac760fc9f5e0e51d010b9405f27a705dd2f8ebf"
+        },
+        "apps/web/src/acquisition/release-impact.css": {
+          "before_sha256": null,
+          "after_sha256": "495f34250304fb68b8728edc181a7cfe1f7eb5bf2e0a0f539ead2bbfe98e7141"
+        },
+        "apps/web/src/acquisition/release-impact-page.tsx": {
+          "before_sha256": null,
+          "after_sha256": "1a22258fb6dc7d2ca4335e2209f6378cf6886f9a7d0e2ce61875e002d777cb45"
+        },
+        "apps/web/src/app/(workspace)/ops/release-impact/page.tsx": {
+          "before_sha256": null,
+          "after_sha256": "32b2c7ebca1c39b531deacb68592ad06218fd9dd697686717ca8e73e31fe11c4"
+        }
+      },
+      "evidence": [
+        "apps/web/tests/release-impact.test.tsx",
+        "scripts/prism_release_rollup.test.mjs",
         "docs/VERIFICATION.md"
       ]
     }
