@@ -1,7 +1,7 @@
 'use client';
 import {useEffect, useLayoutEffect, useRef} from 'react';
 import {activeClock} from './active-clock';
-import {privacySignal, readConsent, SURFACE_CONSENT_VERSION, type Consent} from './client';
+import {deliverTraffic, privacySignal, readConsent, SURFACE_CONSENT_VERSION, type Consent} from './client';
 import {trafficPage} from './contracts';
 import {isProductPath, productConsentChoice} from './product-client';
 
@@ -33,10 +33,7 @@ export function useSurfaceTracking(path: string, consent: Consent | null, token:
       const active = clock.sample(performance.now()), current = eligible();
       if (!opened || !current || active <= acknowledged) return;
       const payload = {action:'surface', ...current.identity, id, source:current.source, surface, release, active_ms:active, consent_version:SURFACE_CONSENT_VERSION};
-      void fetch('/api/traffic', {method:'POST', headers:{'Content-Type':'application/json', ...(token ? {Authorization:'Bearer '+token} : {})},
-        body:JSON.stringify(payload), keepalive:true}).then(async response => {
-        if (response.ok && (await response.json()).recorded) acknowledged=Math.max(acknowledged,active);
-      }).catch(() => {/* The next checkpoint replays this cumulative measurement. */});
+      void deliverTraffic(payload,()=>Boolean(eligible()),token,{onDelivered:()=>{acknowledged=Math.max(acknowledged,active);}});
     }
     function change(on: boolean) {
       if (on === shown) return;
@@ -44,22 +41,31 @@ export function useSurfaceTracking(path: string, consent: Consent | null, token:
       if (on) opened=true;
       publish();
     }
-    const visibility = () => change(document.visibilityState === 'visible' && document.hasFocus());
+    const visibility = () => {
+      const visible=document.visibilityState === 'visible';
+      // A visible exposure exists even if an in-app browser does not report focus.
+      // Duration remains restricted to focused foreground intervals.
+      if(visible&&!opened){opened=true;publish();}
+      change(visible && document.hasFocus());
+    };
     const hidden = () => change(false);
     const activity = () => { if (shown) clock.activity(performance.now()); };
     visibility();
+    const earlyTimer=window.setTimeout(publish,5000);
     const timer=window.setInterval(publish,15_000);
     const activityEvents=['pointerdown','pointermove','keydown','scroll','touchstart'];
     activityEvents.forEach(name=>window.addEventListener(name,activity,{passive:true,capture:true}));
     document.addEventListener('visibilitychange',visibility);
     window.addEventListener('focus',visibility); window.addEventListener('blur',hidden);
     window.addEventListener('pageshow',visibility); window.addEventListener('pagehide',hidden);
+    window.addEventListener('online',publish);
     return () => {
-      clock.foreground(false,performance.now()); publish(); window.clearInterval(timer);
+      clock.foreground(false,performance.now()); publish(); window.clearTimeout(earlyTimer);window.clearInterval(timer);
       activityEvents.forEach(name=>window.removeEventListener(name,activity,true));
       document.removeEventListener('visibilitychange',visibility);
       window.removeEventListener('focus',visibility); window.removeEventListener('blur',hidden);
       window.removeEventListener('pageshow',visibility); window.removeEventListener('pagehide',hidden);
+      window.removeEventListener('online',publish);
     };
   }, [path, visitor, token, privatePage, permitted]);
 }

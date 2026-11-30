@@ -252,7 +252,7 @@
     "apps/web/src/components/marketing/header.tsx": "c50a27950fb487b8225e79149c086f5a867212cff7f21ed9b03f94b983d4bff6",
     "apps/web/src/components/marketing/interactive.tsx": "5f594bd9b4add02866c9e7d411800392e094638ffbf8e56dd290869f04db3b52",
     "apps/web/src/components/marketing/layout.tsx": "04a33a9f8c3bd00b44f2780a082caf3e5c1d85fce30122cdbde467a3e16fdb66",
-    "apps/web/src/components/marketing/legal-reference.tsx": "b8858328a033a34cb0d352d864fd50ec94d1b99155349e30c0ae560f64af94e8",
+    "apps/web/src/components/marketing/legal-reference.tsx": "41a2ec886ab5ec42cb3226e19f615c2bb3ed8210bd75898b93903e0907dc068d",
     "apps/web/src/components/marketing/legal.tsx": "e324d38cae829336c5b8d54fd209f6835d1f3de3d4a27f8c6d88625250513514",
     "apps/web/src/components/marketing/marketing.css": "f5edeae90633c5db20dc35548c0455d89d996b6aae1e9b84e454cfe5f4a7bcd0",
     "apps/web/src/components/marketing/reference-pages.tsx": "b9ffccd238ec05b30a9a42e567a7ff63453daf749206ca1348766f3bb13ddf2c",
@@ -299,25 +299,25 @@
     "apps/web/src/screens/ops-document.tsx": "c397e426e84b623a3706eb1815f86f512b742dac0f4e8093eb26f1322748b0c4",
     "apps/web/src/screens/ops-run.tsx": "e7a9fdec46f7685f327ae967bf5c817cfadad9448bb5ec5609f2b10276ed8252",
     "apps/web/src/screens/ops.tsx": "56250236ec473c19999af7154628106ae84edc4fdb8f55685904c9289412ff4d",
-    "apps/web/src/acquisition/client.ts": "a0add746bc808dcf560812769b33afdf7ea8fdcc57ff3d6795a2db9f000c5d4c",
-    "apps/web/src/acquisition/contracts.ts": "00a0d5e5e23596312690e4cfba5e6ec95f9447ebefc7d1d5736ba866d3cbfd19",
-    "apps/web/src/acquisition/panel.tsx": "7b68c21d6f5ebe44f880ccf8ba56967d07e376aa6f9c532771b2ee27f3990c97",
-    "apps/web/src/acquisition/tracker.tsx": "b57e8e7c140ae326f05ebac42a33d36935678d14abd019a48594e688a67aedeb",
-    "apps/web/src/acquisition/traffic.css": "d698163829982c53e1fbc0d25a255e0030dd68d9e2129dc0173705302105d1fe",
+    "apps/web/src/acquisition/client.ts": "d8062b5f7fa47f19484486673066db94b2ac331c5765a090d9132c7ca28c6f25",
+    "apps/web/src/acquisition/contracts.ts": "b183891782f648768df0da01bd1bc39d559a4b84d315410b6c80909be5a88736",
+    "apps/web/src/acquisition/panel.tsx": "e0273e120b77705af0174c0549d9eaf09cf9dd5156061608ba048afc5b630d5e",
+    "apps/web/src/acquisition/tracker.tsx": "4bf7076409b898c5b20d45b524383efea6e8e07a77dfc82fcc87a2f9b871de76",
+    "apps/web/src/acquisition/traffic.css": "655136c870102b5969f177d5138b269214a5473de6a327e98e0a4f5707c3c3f2",
     "apps/web/src/lib/public-seo.ts": "af2d59d7c0b7425b56cbfdb012d9237136a02575427d8962c00b9b2284e9be5d",
     "apps/web/src/app/sitemap.ts": "9b55ca0d6d02d6a0659e45df8855dc00b6b6ca39f3113a8456d9e09cba815f69",
     "apps/web/src/app/robots.ts": "906e3b34bd48513f348f25094bebad40e07259bedf3be23b6e7d31415a29012b",
     "apps/web/src/app/api/traffic/route.ts": "a2f49ca6b79589b3d48287a39dac8ae24222d0611cc81a2e9a1789e904d224f7",
-    "apps/web/src/components/public-analytics.tsx": "d9c266c4d353accad11503724c86448c8d2820a85c7187adf176151ae9070dbb",
-    "apps/web/src/lib/public-analytics.ts": "9a326e876673d79e14603904b6f8025b82bab64b3108b64dbe7981213c2e39f0",
+    "apps/web/src/components/public-analytics.tsx": "85e6b9bfd97b5ef3a181aedb0dad096d8bcdbc4e40c8178e82558446da933c0a",
+    "apps/web/src/lib/public-analytics.ts": "1bb2bb9ca5cf885fa8f6c8904c6604d8597669043ce3c9db6e3b6dc38850b87d",
     "apps/web/src/acquisition/product-client.ts": "ab804c0787d4d96d0e1590aceb2f9f4ccbed7c8340dd33e41a0f0536e05e6942",
     "apps/web/src/acquisition/product-panel.tsx": "103554e684d517f60b5b0a6d4c4c9bc6d33b176a11914220e08848125cd3b0a1",
     "apps/web/src/acquisition/queue.ts": "454c4e828af75958901c6cd4397173e07bb6ef7b2dc4e14972301c9a3146bba3",
     "apps/web/src/lib/use-product-analytics.ts": "37dc50a3d4f5222266e8e36c30e9162a9c29dad1db3f9c664a024fb92f7e1037",
     "apps/web/src/acquisition/active-clock.ts": "aa6624c9a529c8451060e0765439d837e6500f28206bf2a3aab7b6b7a124109f",
-    "apps/web/src/acquisition/surface-tracker.ts": "34ef4164e5063c9689654afaf76047a81ec364a4d14552b1f7136fc9d3938ed4",
+    "apps/web/src/acquisition/surface-tracker.ts": "207956e9e534d042391e0e0d418167c1a7a21fac3ff03c8b3e48c3c0c7557dbc",
     "apps/web/src/acquisition/surface-panel.tsx": "fe2999bfba8b3ae5c262f7632af7e2d5318a1404d1dddaf9c83d1d9625146331",
-    "apps/web/src/acquisition/prelogin-journey.ts": "e0893e82f60c15490a657438bb50c2edd39a7105a6e69ef83b522d7675a11104",
+    "apps/web/src/acquisition/prelogin-journey.ts": "4764957419649c97b45494abdcf0ae81e91ebb93f5d96f048498f0c9ab7d56b7",
     "apps/web/src/acquisition/journey-panel.tsx": "ba4a42794c8afc21e1a6eb7b1a46125d19bd75a7bb0a6f7f7aca5c727c0848f3",
     "apps/web/src/acquisition/comparison-panel.tsx": "573cebf236e838f44096489266b53c830f47f96c7bab15ddc2258b6326fe08f1",
     "apps/web/src/acquisition/report-client.ts": "017ed957780dae75fcd2d824b2b9c2e7869669fbd70968c00b2979abbcb955b0",
@@ -762,6 +762,80 @@
       },
       "evidence": "docs/OPS_VISITOR_ANALYTICS_2026-11-27.md",
       "release_status": "Code scope reviewed; exact release verification and production acceptance recorded separately."
+    },
+    {
+      "date": "2026-11-30",
+      "authorization": "Owner requested more sensitive and detailed SignalBrief activity logging, investigation of ad clicks versus observed visitors, and inspection/opening of GA4. Scope covers consent-preserving delivery reliability, public interaction measurements with renewed consent, and administrator reporting clarity and refresh.",
+      "production_baseline_commit": "2b46bd8db4dce190fae0e9594d5f6bca17331f96",
+      "reviewed_files": {
+        "apps/web/src/acquisition/client.ts": {
+          "before_sha256": "a0add746bc808dcf560812769b33afdf7ea8fdcc57ff3d6795a2db9f000c5d4c",
+          "after_sha256": "d8062b5f7fa47f19484486673066db94b2ac331c5765a090d9132c7ca28c6f25",
+          "normalization": "CRLF to LF, matching the unchanged scope guard"
+        },
+        "apps/web/src/acquisition/contracts.ts": {
+          "before_sha256": "00a0d5e5e23596312690e4cfba5e6ec95f9447ebefc7d1d5736ba866d3cbfd19",
+          "after_sha256": "b183891782f648768df0da01bd1bc39d559a4b84d315410b6c80909be5a88736",
+          "normalization": "CRLF to LF, matching the unchanged scope guard"
+        },
+        "apps/web/src/acquisition/panel.tsx": {
+          "before_sha256": "7b68c21d6f5ebe44f880ccf8ba56967d07e376aa6f9c532771b2ee27f3990c97",
+          "after_sha256": "e0273e120b77705af0174c0549d9eaf09cf9dd5156061608ba048afc5b630d5e",
+          "normalization": "CRLF to LF, matching the unchanged scope guard"
+        },
+        "apps/web/src/acquisition/prelogin-journey.ts": {
+          "before_sha256": "e0893e82f60c15490a657438bb50c2edd39a7105a6e69ef83b522d7675a11104",
+          "after_sha256": "4764957419649c97b45494abdcf0ae81e91ebb93f5d96f048498f0c9ab7d56b7",
+          "normalization": "CRLF to LF, matching the unchanged scope guard"
+        },
+        "apps/web/src/acquisition/surface-tracker.ts": {
+          "before_sha256": "34ef4164e5063c9689654afaf76047a81ec364a4d14552b1f7136fc9d3938ed4",
+          "after_sha256": "207956e9e534d042391e0e0d418167c1a7a21fac3ff03c8b3e48c3c0c7557dbc",
+          "normalization": "CRLF to LF, matching the unchanged scope guard"
+        },
+        "apps/web/src/acquisition/tracker.tsx": {
+          "before_sha256": "b57e8e7c140ae326f05ebac42a33d36935678d14abd019a48594e688a67aedeb",
+          "after_sha256": "c491fd142d0067b4dd8936870b1a75b291bd022257ab653e7631986fc5603995",
+          "normalization": "CRLF to LF, matching the unchanged scope guard"
+        },
+        "apps/web/src/components/marketing/legal-reference.tsx": {
+          "before_sha256": "b8858328a033a34cb0d352d864fd50ec94d1b99155349e30c0ae560f64af94e8",
+          "after_sha256": "41a2ec886ab5ec42cb3226e19f615c2bb3ed8210bd75898b93903e0907dc068d",
+          "normalization": "CRLF to LF, matching the unchanged scope guard"
+        },
+        "apps/web/src/components/public-analytics.tsx": {
+          "before_sha256": "d9c266c4d353accad11503724c86448c8d2820a85c7187adf176151ae9070dbb",
+          "after_sha256": "85e6b9bfd97b5ef3a181aedb0dad096d8bcdbc4e40c8178e82558446da933c0a",
+          "normalization": "CRLF to LF, matching the unchanged scope guard"
+        },
+        "apps/web/src/lib/public-analytics.ts": {
+          "before_sha256": "9a326e876673d79e14603904b6f8025b82bab64b3108b64dbe7981213c2e39f0",
+          "after_sha256": "1bb2bb9ca5cf885fa8f6c8904c6604d8597669043ce3c9db6e3b6dc38850b87d",
+          "normalization": "CRLF to LF, matching the unchanged scope guard"
+        }
+      },
+      "evidence": "docs/VISITOR_TRACKING_RELIABILITY_2026-11-30.md",
+      "release_status": "Code scope reviewed; exact release verification and production acceptance recorded separately."
+    },
+    {
+      "date": "2026-11-30",
+      "authorization": "Correct the mobile signup obstruction found while verifying the owner-requested visitor analytics changes. Keep the complete optional disclosure and consent/refusal controls accessible while allowing signup without a tracking choice.",
+      "production_baseline_commit": "2b46bd8db4dce190fae0e9594d5f6bca17331f96",
+      "reviewed_parent_commit": "e9aceb32dc67efa567185e75e147fc9609e0f5d3",
+      "reviewed_files": {
+        "apps/web/src/acquisition/tracker.tsx": {
+          "before_sha256": "c491fd142d0067b4dd8936870b1a75b291bd022257ab653e7631986fc5603995",
+          "after_sha256": "4bf7076409b898c5b20d45b524383efea6e8e07a77dfc82fcc87a2f9b871de76",
+          "normalization": "CRLF to LF, matching the unchanged scope guard"
+        },
+        "apps/web/src/acquisition/traffic.css": {
+          "before_sha256": "d698163829982c53e1fbc0d25a255e0030dd68d9e2129dc0173705302105d1fe",
+          "after_sha256": "655136c870102b5969f177d5138b269214a5473de6a327e98e0a4f5707c3c3f2",
+          "normalization": "CRLF to LF, matching the unchanged scope guard"
+        }
+      },
+      "evidence": "docs/VISITOR_TRACKING_RELIABILITY_2026-11-30.md",
+      "release_status": "Mobile consent presentation reviewed; final exact-source browser checks and deployment recorded in PR72."
     }
   ]
 }

@@ -21,7 +21,7 @@ function session(index=0,patch:Partial<TrafficSessions['rows'][number]>={}):Traf
 const sessions=(rows:TrafficSessions['rows'],total=rows.length):TrafficSessions=>({generated_at:'2026-11-28T00:00:00Z',total,rows});
 const requests=()=>vi.mocked(fetch).mock.calls.map(([,options])=>JSON.parse(String(options?.body)));
 beforeEach(()=>{auth.token='synthetic-admin-token';auth.me={id:'synthetic-admin',is_admin:true};auth.loading=false;auth.error=null;vi.stubGlobal('fetch',vi.fn());});
-afterEach(()=>{cleanup();vi.unstubAllGlobals();vi.restoreAllMocks();});
+afterEach(()=>{cleanup();vi.useRealTimers();vi.unstubAllGlobals();vi.restoreAllMocks();});
 
 describe('analytics dashboard report lifecycle',()=>{
  it('loads real observed counts and separates session stages from browsers and completed signup',async()=>{
@@ -43,6 +43,39 @@ describe('analytics dashboard report lifecycle',()=>{
   expect(screen.getByRole('region',{name:'접속 화면 크기'}).textContent).toContain('미측정');
   expect(screen.getByRole('button',{name:'CSV 저장'}).hasAttribute('disabled')).toBe(false);
   expect(requests()).toEqual([{action:'summary',...range}]);
+ });
+ it('makes consented coverage and the first retained observations visible with links to the correct GA4 property',async()=>{
+  vi.mocked(fetch).mockResolvedValue(Response.json(summary({measurement:{
+   first_acquisition_at:'2026-11-01T15:45:00Z',first_journey_at:'2026-11-03T00:00:00Z',first_surface_at:'2026-11-04T01:30:00Z',retained_from:'2026-08-29T00:00:00Z',
+  }})));
+  render(<AcquisitionPanel {...range}/>);
+  const coverage=await screen.findByRole('region',{name:'광고 클릭과 방문 기록의 측정 범위'});
+  expect(coverage.textContent).toContain('수집에 동의하고 기록이 전송된 브라우저');
+  expect(coverage.textContent).toContain('방문 브라우저 수는 광고 클릭 수나 실제 사람 수와 다릅니다');
+  expect(coverage.textContent).toContain('이전에 수집되지 않은 활동은 복원할 수 없습니다');
+  expect(coverage.textContent).toContain('GA4도 별도의 Google 분석 동의 후 측정');
+  const observed=within(coverage).getByRole('table',{name:'보관 기간 내 측정 항목별 첫 관측'});
+  const acquisition=within(observed).getByRole('row',{name:/공개 방문·가입/}).querySelector('time');
+  expect(acquisition?.dateTime).toBe('2026-11-01T15:45:00Z');
+  expect(acquisition?.textContent).toBe('26. 11. 2. 오전 12:45');
+  expect([...observed.querySelectorAll('time')].map(time=>time.dateTime)).toEqual(['2026-11-01T15:45:00Z','2026-11-03T00:00:00Z','2026-11-04T01:30:00Z']);
+  expect(screen.getByRole('article',{name:'방문 브라우저'}).textContent).toContain('동의한 공개 방문·가입 브라우저');
+  for(const [name,path] of [['GA4 실시간 ↗','realtime/overview'],['GA4 보고서 ↗','reports/intelligenthome']]){
+   const link=within(coverage).getByRole('link',{name});
+   expect(link.getAttribute('href')).toBe(`https://analytics.google.com/analytics/web/#/a290842645p563550999/${path}`);
+   expect(link.getAttribute('target')).toBe('_blank');expect(link.getAttribute('rel')).toContain('noopener');
+  }
+ });
+ it.each([
+  {measurement:undefined,message:'첫 관측 정보 미제공'},
+  {measurement:{first_acquisition_at:null,first_journey_at:null,first_surface_at:null,retained_from:'2026-08-29T00:00:00Z'},message:'아직 기록 없음'},
+ ])('keeps absent coverage distinct from observed empty history: $message',async({measurement,message})=>{
+  vi.mocked(fetch).mockResolvedValue(Response.json(summary({measurement})));
+  render(<AcquisitionPanel {...range}/>);
+  const coverage=await screen.findByRole('region',{name:'광고 클릭과 방문 기록의 측정 범위'});
+  expect(within(coverage).getAllByText(message)).toHaveLength(3);
+  expect(coverage.querySelectorAll('time')).toHaveLength(0);
+  expect(coverage.textContent).not.toContain(message==='아직 기록 없음'?'첫 관측 정보 미제공':'아직 기록 없음');
  });
  it('renders missing historical journey measurements as unknown rather than zero',async()=>{
   vi.mocked(fetch).mockResolvedValue(Response.json(summary({journeys:undefined,measurement:undefined,daily:[{day:'2026-11-20',...count}]})));
@@ -101,6 +134,70 @@ describe('analytics dashboard report lifecycle',()=>{
   expect(screen.queryByRole('article',{name:'방문 브라우저'})).toBeNull();
   await act(async()=>finish(Response.json(summary({totals:{...count,visitors:4}}))));
   expect(screen.getByRole('article',{name:'방문 브라우저'}).querySelector('strong')?.textContent).toBe('4개');
+ });
+});
+
+describe('visible-tab summary refresh',()=>{
+ beforeEach(()=>{vi.useFakeTimers();vi.spyOn(document,'visibilityState','get').mockReturnValue('visible');});
+ const advance=(ms:number)=>act(async()=>{await vi.advanceTimersByTimeAsync(ms);});
+ it('refreshes every thirty seconds without hiding valid data or overlapping requests',async()=>{
+  let finish!:(response:Response)=>void;
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json(summary())).mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve;})).mockResolvedValue(Response.json(summary({totals:{...count,visitors:14}})));
+  await act(async()=>{render(<AcquisitionPanel {...range}/>);});
+  expect((screen.getByRole('checkbox',{name:'30초마다 방문 통계 갱신'}) as HTMLInputElement).checked).toBe(true);
+  await advance(29_999);expect(fetch).toHaveBeenCalledTimes(1);
+  await advance(1);expect(fetch).toHaveBeenCalledTimes(2);
+  expect(screen.getByRole('article',{name:'방문 브라우저'}).querySelector('strong')?.textContent).toBe('12개');
+  expect(screen.getByRole('button',{name:'CSV 저장'}).hasAttribute('disabled')).toBe(false);
+  await advance(60_000);expect(fetch).toHaveBeenCalledTimes(2);
+  await act(async()=>finish(Response.json(summary({totals:{...count,visitors:13}}))));
+  expect(screen.getByRole('article',{name:'방문 브라우저'}).querySelector('strong')?.textContent).toBe('13개');
+  await advance(30_000);expect(fetch).toHaveBeenCalledTimes(3);
+  expect(requests().every(request=>request.action==='summary')).toBe(true);
+ });
+ it('skips hidden tabs and the disabled option without reloading on a toggle',async()=>{
+  const visibility=vi.spyOn(document,'visibilityState','get').mockReturnValue('visible');
+  vi.mocked(fetch).mockImplementation(async()=>Response.json(summary()));
+  await act(async()=>{render(<AcquisitionPanel {...range}/>);});
+  visibility.mockReturnValue('hidden');await advance(60_000);expect(fetch).toHaveBeenCalledTimes(1);
+  visibility.mockReturnValue('visible');await advance(30_000);expect(fetch).toHaveBeenCalledTimes(2);
+  const toggle=screen.getByRole('checkbox',{name:'30초마다 방문 통계 갱신'});
+  fireEvent.click(toggle);await advance(60_000);expect(fetch).toHaveBeenCalledTimes(2);
+  fireEvent.click(toggle);expect(fetch).toHaveBeenCalledTimes(2);
+  await advance(30_000);expect(fetch).toHaveBeenCalledTimes(3);
+ });
+ it('retains an expanded session path while only the summary refreshes',async()=>{
+  vi.mocked(fetch).mockImplementation(async(_,options)=>Response.json(JSON.parse(String(options?.body)).action==='sessions'?sessions([session()]):summary()));
+  await act(async()=>{render(<AcquisitionPanel {...range}/>);});
+  await act(async()=>fireEvent.click(screen.getByRole('button',{name:'세션별 경로 보기'})));
+  fireEvent.click(screen.getByRole('button',{name:'10000000 세션 경로 보기'}));
+  await advance(30_000);
+  expect(screen.getByRole('list',{name:'세션의 관측 순서'})).toBeTruthy();
+  expect(requests().map(request=>request.action)).toEqual(['summary','sessions','summary']);
+ });
+ it.each([401,403])('clears metrics and stops automatic retries after background access denial %i',async status=>{
+  const onDenied=vi.fn();
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json(summary())).mockResolvedValueOnce(Response.json({error:'synthetic-denial'},{status}));
+  await act(async()=>{render(<AcquisitionPanel {...range} onDenied={onDenied}/>);});
+  await advance(30_000);
+  expect(screen.queryByRole('article',{name:'방문 브라우저'})).toBeNull();
+  expect(screen.getByRole('alert')).toBeTruthy();expect(onDenied).toHaveBeenCalledWith(status);
+  await advance(60_000);expect(fetch).toHaveBeenCalledTimes(2);
+ });
+ it('aborts an outdated background refresh and stops its timer on unmount',async()=>{
+  let finish!:(response:Response)=>void;
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json(summary())).mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve;})).mockResolvedValueOnce(Response.json(summary({totals:{...count,visitors:7}})));
+  let view!:ReturnType<typeof render>;
+  await act(async()=>{view=render(<AcquisitionPanel {...range}/>);});
+  await advance(30_000);
+  const oldSignal=vi.mocked(fetch).mock.calls[1][1]?.signal;
+  await act(async()=>{view.rerender(<AcquisitionPanel from='2026-11-21' to='2026-11-26'/>);});
+  expect(oldSignal?.aborted).toBe(true);
+  await act(async()=>finish(Response.json(summary({totals:{...count,visitors:99}}))));
+  expect(screen.getByRole('article',{name:'방문 브라우저'}).querySelector('strong')?.textContent).toBe('7개');
+  const lastSignal=vi.mocked(fetch).mock.calls[2][1]?.signal;
+  view.unmount();expect(lastSignal?.aborted).toBe(true);
+  await advance(60_000);expect(fetch).toHaveBeenCalledTimes(3);
  });
 });
 

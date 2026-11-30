@@ -35,7 +35,7 @@ jobs:
             sleep 1
           done
           curl -fsS http://127.0.0.1:3000/login > /dev/null
-          E2E_BASE_URL=http://localhost:3000 npm run test:e2e -- research.spec.ts public-acquisition.spec.ts --grep "one admin page keeps|unified operations preserve|operations permission denial|temporary operations source failure|legacy audit view|public indexing"
+          E2E_BASE_URL=http://localhost:3000 npm run test:e2e -- research.spec.ts public-acquisition.spec.ts auth-navigation.spec.ts ui-refinement.spec.ts --grep "one admin page keeps|unified operations preserve|operations permission denial|temporary operations source failure|legacy audit view|public indexing|public interaction detail|public consent notice|email signup and recovery|signup gives password feedback"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
