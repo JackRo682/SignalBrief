@@ -1,5 +1,9 @@
 # Visitor tracking reliability and GA4 detail — 2026-11-30
 
+Exact-source CI outcomes and the production release identity are recorded in
+[pull request 72](https://github.com/JackRo682/SignalBrief/pull/72). Test counts
+below distinguish the initial focused checks from subsequent browser review.
+
 ## Request and observed boundary
 
 The owner requested more detailed and responsive visitor activity records, an
@@ -86,7 +90,15 @@ events; they do not backfill missing historical interaction data.
   browser executable, and the browser download endpoint is blocked in this
   environment. This is an infrastructure block, not a passing browser run.
 
-The scope manifest records only the nine intentionally reviewed source changes.
+The first broad desktop/mobile run passed 163 cases and exposed two mobile signup
+failures: the expanded fixed consent notice intercepted the submit button. The
+follow-up makes the first-level notice compact, retains the full disclosure in an
+expandable section, and keeps the consent controls accessible. A dedicated browser
+regression exercises signup with the notice unanswered; the early acquisition
+workflow also includes both previously failing signup flows and the new public
+interaction test. No forced clicks, auto-consent or assertion weakening is used.
+
+The scope manifest records only the intentionally reviewed source changes.
 The scope-checking script, database schema, RLS and server ingestion contracts are
 unchanged. Production acceptance must verify the deployed source identity,
 coverage/refresh UI and GA4 links separately from tests.

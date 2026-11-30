@@ -16,6 +16,7 @@ export default function AcquisitionTracker(){
  const [googleChoice,setGoogleChoice]=useState<string|null>(null);
  const [productChoice,setProductChoice]=useState<string|null>(null);
  const [open,setOpen]=useState(false),[error,setError]=useState('');
+ const notice=useRef<HTMLElement>(null);
  const lastView=useRef<{key:string;delivered:boolean}|null>(null),completed=useRef(new Set<string>());
  useLayoutEffect(()=>{syncTrafficAccount(auth.token,auth.me?.is_admin===true);},[auth.token,auth.me?.is_admin]);
  useLayoutEffect(()=>{syncProductAccount({token:auth.token,analyticsConsent:auth.me?.analytics_consent===true,isAdmin:auth.me?.is_admin!==false,isDemo:auth.me?.demo_mode!==false});},[auth.token,auth.me?.analytics_consent,auth.me?.is_admin,auth.me?.demo_mode]);
@@ -47,7 +48,28 @@ export default function AcquisitionTracker(){
  const productPage=isProductPath(path)&&auth.me?.analytics_consent===true&&!auth.me.is_admin&&!auth.me.demo_mode;
  const needsChoice=!state.consent||state.consent.choice==='yes'&&(Boolean(measurementId())&&(googleChoice===null||googleChoice==='granted'&&!hasPublicInteractionConsent())||productChoice===null||state.consent.surfaceVersion!==SURFACE_CONSENT_VERSION||state.consent.journeyVersion!==JOURNEY_CONSENT_VERSION);
  const visible=state.ready&&Boolean(page||productPage)&&(open||needsChoice&&!state.blocked);
+ useLayoutEffect(()=>{
+  if(!visible||!notice.current)return;
+  const element=notice.current,root=document.documentElement;
+  const previous=root.style.getPropertyValue('--traffic-consent-space');
+  const measure=()=>root.style.setProperty('--traffic-consent-space',`${Math.ceil(element.getBoundingClientRect().height)+32}px`);
+  measure();
+  const observer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(measure);observer?.observe(element);
+  window.addEventListener('resize',measure);element.addEventListener('toggle',measure,true);
+  return()=>{observer?.disconnect();window.removeEventListener('resize',measure);element.removeEventListener('toggle',measure,true);if(previous)root.style.setProperty('--traffic-consent-space',previous);else root.style.removeProperty('--traffic-consent-space');};
+ },[visible]);
  return <>{path==='/privacy'&&<button type="button" className="traffic-settings button secondary" onClick={()=>setOpen(v=>!v)}>방문 통계 설정</button>}
- {visible&&<aside className="traffic-consent" aria-label="선택적 방문 통계"><div><strong>방문 통계 수집에 동의하시나요?</strong><p>내부 통계와 Google Analytics로 공개 화면·유입 경로·가입 단계를 측정합니다. 내부 통계에서는 로그인 전 화면 순서와 기능·요금·가입·로그인 버튼 선택도 집계합니다. 새 안내에 동의하면 Google에도 공개 화면 이동·주요 버튼 선택·스크롤 도달률(25·50·75·90%)을 보냅니다. 화면 너비에 따른 모바일·태블릿·데스크톱 분류는 내부 통계에만 추가합니다. 내부 통계는 화면별 활성 체류 시간과 서비스 버전도 집계하며, 화면이 가려지거나 30초간 입력이 없으면 시간을 더하지 않습니다. 계정의 이용 통계에도 동의하면 검색·필터 사용과 이벤트 상세 열람을 내부 통계에 연결합니다. 검색어·보유종목·질문은 기록하지 않습니다. Google은 공개 화면의 IP와 쿠키를 처리하며 로그인한 제품 화면의 행동은 보내지 않습니다. 거절해도 이용에 영향이 없습니다. <Link href="/privacy#analytics">자세히 보기</Link></p></div><div className="traffic-consent-actions"><button className="button secondary" onClick={()=>choose(false)}>거절 / 동의 철회</button><button className="button secondary" onClick={()=>choose(true)}>동의</button></div>{error&&<p role="alert">{error}</p>}</aside>}
+ {visible&&<aside ref={notice} className="traffic-consent" aria-label="선택적 방문 통계">
+  <div className="traffic-consent-copy"><strong>방문 통계 수집에 동의하시나요?</strong>
+   <p>선택 사항입니다. 동의하면 내부 통계와 Google Analytics로 공개 화면·유입·버튼·스크롤을 측정합니다. 거절해도 이용할 수 있습니다.</p>
+   <details className="traffic-consent-details"><summary>수집 항목 자세히 보기</summary><div className="traffic-consent-disclosure">
+    <p>내부 통계와 Google Analytics로 공개 화면·유입 경로·가입 단계를 측정합니다. 내부 통계에서는 로그인 전 화면 순서와 기능·요금·가입·로그인 버튼 선택도 집계합니다. 새 안내에 동의하면 Google에도 공개 화면 이동·주요 버튼 선택·스크롤 도달률(25·50·75·90%)을 보냅니다.</p>
+    <p>화면 너비에 따른 모바일·태블릿·데스크톱 분류는 내부 통계에만 추가합니다. 내부 통계는 화면별 활성 체류 시간과 서비스 버전도 집계하며, 화면이 가려지거나 30초간 입력이 없으면 시간을 더하지 않습니다. 계정의 이용 통계에도 동의하면 검색·필터 사용과 이벤트 상세 열람을 내부 통계에 연결합니다.</p>
+    <p>검색어·보유종목·질문은 기록하지 않습니다. Google은 공개 화면의 IP와 쿠키를 처리하며 로그인한 제품 화면의 행동은 보내지 않습니다. 거절해도 이용에 영향이 없습니다. <Link href="/privacy#analytics">개인정보 처리방침에서 자세히 보기</Link></p>
+   </div></details>
+  </div>
+  <div className="traffic-consent-actions"><button className="button secondary" onClick={()=>choose(false)}>거절 / 동의 철회</button><button className="button secondary" onClick={()=>choose(true)}>동의</button></div>
+  {error&&<p className="traffic-consent-error" role="alert">{error}</p>}
+ </aside>}
  </>;
 }

@@ -302,8 +302,8 @@
     "apps/web/src/acquisition/client.ts": "d8062b5f7fa47f19484486673066db94b2ac331c5765a090d9132c7ca28c6f25",
     "apps/web/src/acquisition/contracts.ts": "b183891782f648768df0da01bd1bc39d559a4b84d315410b6c80909be5a88736",
     "apps/web/src/acquisition/panel.tsx": "e0273e120b77705af0174c0549d9eaf09cf9dd5156061608ba048afc5b630d5e",
-    "apps/web/src/acquisition/tracker.tsx": "c491fd142d0067b4dd8936870b1a75b291bd022257ab653e7631986fc5603995",
-    "apps/web/src/acquisition/traffic.css": "d698163829982c53e1fbc0d25a255e0030dd68d9e2129dc0173705302105d1fe",
+    "apps/web/src/acquisition/tracker.tsx": "4bf7076409b898c5b20d45b524383efea6e8e07a77dfc82fcc87a2f9b871de76",
+    "apps/web/src/acquisition/traffic.css": "655136c870102b5969f177d5138b269214a5473de6a327e98e0a4f5707c3c3f2",
     "apps/web/src/lib/public-seo.ts": "af2d59d7c0b7425b56cbfdb012d9237136a02575427d8962c00b9b2284e9be5d",
     "apps/web/src/app/sitemap.ts": "9b55ca0d6d02d6a0659e45df8855dc00b6b6ca39f3113a8456d9e09cba815f69",
     "apps/web/src/app/robots.ts": "906e3b34bd48513f348f25094bebad40e07259bedf3be23b6e7d31415a29012b",
@@ -816,6 +816,26 @@
       },
       "evidence": "docs/VISITOR_TRACKING_RELIABILITY_2026-11-30.md",
       "release_status": "Code scope reviewed; exact release verification and production acceptance recorded separately."
+    },
+    {
+      "date": "2026-11-30",
+      "authorization": "Correct the mobile signup obstruction found while verifying the owner-requested visitor analytics changes. Keep the complete optional disclosure and consent/refusal controls accessible while allowing signup without a tracking choice.",
+      "production_baseline_commit": "2b46bd8db4dce190fae0e9594d5f6bca17331f96",
+      "reviewed_parent_commit": "e9aceb32dc67efa567185e75e147fc9609e0f5d3",
+      "reviewed_files": {
+        "apps/web/src/acquisition/tracker.tsx": {
+          "before_sha256": "c491fd142d0067b4dd8936870b1a75b291bd022257ab653e7631986fc5603995",
+          "after_sha256": "4bf7076409b898c5b20d45b524383efea6e8e07a77dfc82fcc87a2f9b871de76",
+          "normalization": "CRLF to LF, matching the unchanged scope guard"
+        },
+        "apps/web/src/acquisition/traffic.css": {
+          "before_sha256": "d698163829982c53e1fbc0d25a255e0030dd68d9e2129dc0173705302105d1fe",
+          "after_sha256": "655136c870102b5969f177d5138b269214a5473de6a327e98e0a4f5707c3c3f2",
+          "normalization": "CRLF to LF, matching the unchanged scope guard"
+        }
+      },
+      "evidence": "docs/VISITOR_TRACKING_RELIABILITY_2026-11-30.md",
+      "release_status": "Mobile consent presentation reviewed; final exact-source browser checks and deployment recorded in PR72."
     }
   ]
 }

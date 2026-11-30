@@ -52,3 +52,32 @@ it('keeps a settled Google refusal without prompting for granular tracking',()=>
  render(<AcquisitionTracker/>);
  expect(screen.queryByRole('complementary',{name:'선택적 방문 통계'})).toBeNull();
 });
+
+it('keeps full disclosure behind native details without making a consent choice',()=>{
+ render(<AcquisitionTracker/>);
+ const banner=screen.getByRole('complementary',{name:'선택적 방문 통계'});
+ const disclosure=banner.querySelector('details')!;
+ expect(disclosure.open).toBe(false);
+ expect(banner.querySelector('.traffic-consent-copy>p')?.textContent).toContain('선택 사항');
+ fireEvent.click(screen.getByText('수집 항목 자세히 보기',{exact:true}));
+ expect(disclosure.open).toBe(true);
+ expect(disclosure.textContent).toContain('IP와 쿠키');
+ expect(disclosure.textContent).toContain('스크롤 도달률(25·50·75·90%)');
+ expect(readConsent()).toBeNull();
+ fireEvent.click(screen.getByText('수집 항목 자세히 보기',{exact:true}));
+ expect(disclosure.open).toBe(false);expect(readConsent()).toBeNull();
+ expect(vi.mocked(fetch)).not.toHaveBeenCalled();
+});
+
+it('reserves measured notice space and restores the previous page spacing on unmount',()=>{
+ document.documentElement.style.setProperty('--traffic-consent-space','8px');
+ let resize=()=>{};const disconnect=vi.fn();
+ vi.stubGlobal('ResizeObserver',class{constructor(callback:()=>void){resize=callback;}observe(){}disconnect=disconnect;});
+ const view=render(<AcquisitionTracker/>);
+ const banner=screen.getByRole('complementary',{name:'선택적 방문 통계'});
+ vi.spyOn(banner,'getBoundingClientRect').mockReturnValue({height:180} as DOMRect);
+ resize();expect(document.documentElement.style.getPropertyValue('--traffic-consent-space')).toBe('212px');
+ view.unmount();expect(disconnect).toHaveBeenCalledTimes(1);
+ expect(document.documentElement.style.getPropertyValue('--traffic-consent-space')).toBe('8px');
+ document.documentElement.style.removeProperty('--traffic-consent-space');
+});
