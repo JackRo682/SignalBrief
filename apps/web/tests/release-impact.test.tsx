@@ -9,7 +9,7 @@ vi.mock('@/lib/supabase',()=>({initializeSupabase:async()=>({rpc:(name:string,p:
 const at='2026-11-30T07:14:58.434Z';
 const sample={from:at,to:at,coverage:'full',sessions:4,next_screen:1,signup:0,detail:null};
 const row=(day:string,n:number)=>({day,source:'kakao' as const,landing:'chat' as const,sessions:n,focus:1,input:1,sent:1,answered:1});
-const data={released_at:at,as_of:at,available_from:at,source:'kakao',days:7,periods:{before:sample,after:{...sample,detail:0},baseline:sample},
+const data={released_at:at,as_of:at,available_from:at,source:'kakao',days:7,daily:[],periods:{before:sample,after:{...sample,detail:0},baseline:sample},
   prism:{as_of:'2026-11-30T08:30:00Z',rows:[row('2026-11-29',10),row('2026-11-30',80),row('2026-12-01',15)]}};
 afterEach(()=>{cleanup();mock.admin=true;mock.rpc.mockReset();});
 it('separates change day, waits for the first completed KST day, and pairs equal periods',()=>{

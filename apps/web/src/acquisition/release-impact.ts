@@ -14,6 +14,8 @@ export const impactReport = z.object({
   released_at:instant, as_of:instant, available_from:instant,
   source:z.enum(['kakao','all']), days:z.number().int(),
   periods:z.object({before:period,after:period,baseline:period}),
+  daily:z.array(z.object({day:z.iso.date(),side:z.enum(['before','after']),sessions:count,
+    next_screen:count,signup:count,detail:count.nullable()}).refine(r=>Math.max(r.next_screen,r.signup,r.detail??0)<=r.sessions)).max(32),
   prism:z.object({as_of:instant,rows:z.array(prismRow).max(114)}).nullable(),
 });
 export type ImpactReport = z.infer<typeof impactReport>;

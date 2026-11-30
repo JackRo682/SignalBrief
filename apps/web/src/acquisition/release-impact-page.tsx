@@ -32,6 +32,10 @@ function SignalReport({report}:{report:ImpactReport}) {
     ]}/>
     <p>직접 연 공시 상세도 포함합니다. 전후 기간은 선택한 일수와 배포 후 경과 시간 중 짧은 쪽에 맞춥니다. 공통 행동의 확인 가능한 시작은 {time(report.available_from)}입니다.</p>
     <p>업데이트 직전 {report.days}일 기준으로 관측된 방문은 <strong>{baseline.coverage==='none'?'미측정':num(baseline.sessions)+'세션'}</strong>입니다.{baseline.coverage==='partial'&&' 이 기준에는 측정 시작 전 기간이 포함됩니다.'}</p>
+    <details><summary>날짜별 집계 로그 보기</summary>{report.daily.length?<div className="ri-scroll"><table><caption>한국 날짜·업데이트 구분별 관측 세션</caption><thead><tr><th>날짜</th><th>구분</th><th>방문 세션</th><th>다른 화면</th><th>가입 화면</th><th>공시 상세</th></tr></thead><tbody>
+      {[...report.daily].reverse().map(d=><tr key={d.day+d.side}><th scope="row">{d.day}</th><td>{d.side==='before'?'이전':'이후'}</td><td>{d.sessions}</td><td>{d.next_screen}</td><td>{d.signup}</td><td>{d.detail??'당시 미측정'}</td></tr>)}
+    </tbody></table></div>:<p>선택한 유입 경로와 기간에 관측된 세션이 없습니다.</p>}
+    <p>날짜별 로그는 선택한 이전 기준 기간과 배포 후 관측 기간에서 세션이 기록된 날을 표시합니다. 배포일은 시각 기준으로 나눕니다.</p></details>
     <p className="ri-foot">자체 분석에 동의한 로그인 전 세션 기준입니다. 카카오는 브라우저에서 처음 확인한 유입 경로입니다. 조회 {time(report.as_of)} · 한국시간</p>
   </section>;
 }
@@ -57,9 +61,9 @@ function PrismReport({report}:{report:ImpactReport}) {
     <p className="ri-foot" role={stale?'status':undefined}>Prism 운영 로그 집계 {time(snap.as_of)} · 한국시간{stale?' · 최근 동기화 지연':''} · <a href="https://getopenprism.com/analytics" target="_blank" rel="noreferrer">Prism 원본 통계 ↗</a></p>
   </section>;
 }
-export default function ReleaseImpact() {
+export default function ReleaseImpact({initialSite='signal'}:{initialSite?:'signal'|'prism'}) {
   const {token,me,loading,error:authError}=useAuth();
-  const [site,setSite]=useState<'signal'|'prism'>('signal');
+  const [site,setSite]=useState<'signal'|'prism'>(initialSite);
   const [source,setSource]=useState<'kakao'|'all'>('kakao'),[days,setDays]=useState(7),[revision,refresh]=useState(0);
   const allowed=Boolean(token&&me?.is_admin&&!loading&&!authError);
   const key=JSON.stringify([token,me?.id,allowed,source,days,revision]);
@@ -86,7 +90,12 @@ export default function ReleaseImpact() {
   return <main className="release-impact"><Link href="/ops#traffic-analytics">← 방문자 통계</Link><header><h1>업데이트 전후 비교</h1>
     <p>같은 유입 경로에서 화면이 바뀐 뒤 방문자의 다음 행동이 어떻게 달라졌는지 확인합니다.</p></header>
     {loading?<p role="status">관리자 권한 확인 중…</p>:!allowed?<p role="alert">관리자 계정으로 로그인해 주세요.</p>:<>
-      <nav aria-label="비교할 서비스">{([['signal','SignalBrief'],['prism','GetOpenPrism']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={site===id} onClick={()=>setSite(id)}>{label}</button>)}</nav>
+      <nav aria-label="비교할 서비스">{([['signal','SignalBrief'],['prism','GetOpenPrism']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={site===id} onClick={()=>{
+        setSite(id);
+        const url=new URL(window.location.href);
+        if(id==='prism')url.searchParams.set('service','prism');else url.searchParams.delete('service');
+        window.history.replaceState(window.history.state,'',url.toString());
+      }}>{label}</button>)}</nav>
       <div className="ri-filters"><label>유입 경로<select value={source} onChange={e=>setSource(e.target.value==='all'?'all':'kakao')}><option value="kakao">카카오</option><option value="all">전체 유입</option></select></label>
         <label>비교 기간<select value={days} onChange={e=>setDays(Number(e.target.value))}>{[1,3,7,14].map(d=><option value={d} key={d}>최대 {d}일</option>)}</select></label>
         <button type="button" onClick={()=>refresh(x=>x+1)}>다시 조회</button></div>

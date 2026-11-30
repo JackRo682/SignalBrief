@@ -98,3 +98,29 @@ test('a denied session lookup clears every protected operations panel',async({pa
  }
  expect(fixture.state.unexpected).toEqual([]);expect(fixture.state.runtimeErrors).toEqual([]);
 });
+
+
+test('the release comparison opens from operations and keeps the transition day separate on desktop and mobile', async ({page}) => {
+  const {fixture}=await dashboardFixture(page);
+  const stamp='2026-11-30T07:14:58.434Z';
+  const period={from:stamp,to:stamp,coverage:'full',sessions:7,next_screen:2,signup:1,detail:null};
+  await page.route('https://test-project.supabase.co/rest/v1/rpc/sb_release_impact', async route => {
+    const request=route.request();
+    const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':request.headers()['access-control-request-headers']??'authorization,apikey,content-type,x-client-info'};
+    if(request.method()==='OPTIONS'){await route.fulfill({status:204,headers});return;}
+    expect(request.headers().authorization).toMatch(/^Bearer /);
+    const {p_days,p_source}=request.postDataJSON();
+    await route.fulfill({headers,json:{released_at:stamp,as_of:stamp,available_from:stamp,source:p_source,days:p_days,daily:[],periods:{before:period,after:{...period,detail:1},baseline:period},prism:{as_of:stamp,rows:[{day:'2026-11-30',source:'kakao',landing:'chat',sessions:3,focus:2,input:2,sent:1,answered:1}]}}});
+  });
+  await page.goto('/ops');
+  await page.getByRole('link',{name:'업데이트 전후 비교 보기'}).click();
+  await expect(page.getByText('당시 미측정')).toBeVisible();
+  await page.getByRole('button',{name:'GetOpenPrism',exact:true}).click();
+  await expect(page).toHaveURL(/service=prism/);
+  const mixed=page.getByRole('table',{name:'변경일에 각 화면에서 시작한 세션'});
+  await expect(mixed.getByRole('row',{name:/채팅/})).toContainText('33.33%');
+  await page.reload();
+  await expect(page.getByRole('button',{name:'GetOpenPrism',exact:true})).toHaveAttribute('aria-pressed','true');
+  await expect(mixed).toBeVisible();
+  expect(fixture.state.runtimeErrors).toEqual([]);
+});
