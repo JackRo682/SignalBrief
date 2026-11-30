@@ -1,14 +1,15 @@
 import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
 import {afterEach,beforeEach,expect,it,vi} from 'vitest';
+const google=vi.hoisted(()=>({configured:false,granular:true,choice:'granted'}));
 vi.mock('next/navigation',()=>({usePathname:()=>'/'}));
 vi.mock('@/components/auth',()=>({useAuth:()=>({loading:false,token:null,me:null,config:{demo_mode:false}})}));
-vi.mock('@/lib/public-analytics',()=>({consentChoice:()=> 'granted',measurementId:()=>'',setMeasurementConsent:vi.fn()}));
+vi.mock('@/lib/public-analytics',()=>({consentChoice:()=>google.choice,measurementId:()=>google.configured?'G-TEST123':'',hasPublicInteractionConsent:()=>google.granular,setMeasurementConsent:vi.fn((allow:boolean)=>{google.granular=allow;google.choice=allow?'granted':'denied';window.dispatchEvent(new Event('sb:google-consent'));})}));
 vi.mock('../src/acquisition/product-client',()=>({isProductPath:()=>false,productConsentChoice:()=> 'granted',setProductConsent:()=>true,syncProductAccount:vi.fn()}));
 vi.mock('../src/acquisition/surface-tracker',()=>({useSurfaceTracking:vi.fn()}));
 import AcquisitionTracker from '../src/acquisition/tracker';
 import {CONSENT_KEY,chooseConsent,readConsent} from '../src/acquisition/client';
 
-beforeEach(()=>{localStorage.clear();sessionStorage.clear();vi.stubGlobal('fetch',vi.fn(async()=>new Response('{}')));});
+beforeEach(()=>{google.configured=false;google.granular=true;google.choice='granted';localStorage.clear();sessionStorage.clear();vi.stubGlobal('fetch',vi.fn(async()=>new Response('{}')));});
 afterEach(()=>{cleanup();vi.unstubAllGlobals();localStorage.clear();sessionStorage.clear();});
 const journeys=()=>vi.mocked(fetch).mock.calls.map(([,options])=>JSON.parse(String(options?.body))).filter(event=>event.action==='prelogin');
 
@@ -34,5 +35,20 @@ it('honors refusal of the expanded measurement and does not send a prelogin devi
  fireEvent.click(screen.getByRole('button',{name:'거절 / 동의 철회'}));
  await waitFor(()=>expect(readConsent()?.choice).toBe('no'));
  expect(journeys()).toEqual([]);
+ expect(screen.queryByRole('complementary',{name:'선택적 방문 통계'})).toBeNull();
+});
+
+it('asks an existing Google grant to renew before adding navigation and scroll events',async()=>{
+ google.configured=true;google.granular=false;chooseConsent(true);
+ render(<AcquisitionTracker/>);
+ expect(screen.getByRole('complementary',{name:'선택적 방문 통계'}).textContent).toContain('스크롤 도달률(25·50·75·90%)');
+ fireEvent.click(screen.getByRole('button',{name:'동의'}));
+ await waitFor(()=>expect(screen.queryByRole('complementary',{name:'선택적 방문 통계'})).toBeNull());
+ expect(google.granular).toBe(true);
+});
+
+it('keeps a settled Google refusal without prompting for granular tracking',()=>{
+ google.configured=true;google.granular=false;google.choice='denied';chooseConsent(true);
+ render(<AcquisitionTracker/>);
  expect(screen.queryByRole('complementary',{name:'선택적 방문 통계'})).toBeNull();
 });

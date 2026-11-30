@@ -55,3 +55,21 @@ it('omits an unknown viewport and stops subsequent actions immediately after wit
  const link=document.createElement('button');link.dataset.sbJourney='signup_cta';document.body.append(link);link.click();link.remove();
  expect(transport).not.toHaveBeenCalled();
 });
+
+it('recovers the original first entry after navigation so later session steps remain reportable',async()=>{
+ vi.useFakeTimers();let recovered=false;
+ const transport=vi.fn<typeof fetch>().mockImplementation(async(_url,init)=>{
+  const payload=JSON.parse(String(init?.body));
+  return new Response('{}',{status:payload.seq===1&&!recovered?503:200});
+ });
+ vi.stubGlobal('fetch',transport);chooseConsent(true);
+ const view=renderHook(({path})=>usePreloginJourney(path,readConsent(),true,false),{initialProps:{path:'/'}});
+ await vi.advanceTimersByTimeAsync(300);
+ view.rerender({path:'/features'});await vi.advanceTimersByTimeAsync(0);
+ recovered=true;window.dispatchEvent(new Event('online'));await vi.advanceTimersByTimeAsync(0);
+ const sent=transport.mock.calls.map(([,init])=>JSON.parse(String(init?.body)));
+ const entries=sent.filter(event=>event.seq===1),next=sent.find(event=>event.seq===2);
+ expect(entries).toHaveLength(3);expect(new Set(entries.map(event=>event.id)).size).toBe(1);
+ expect(next).toMatchObject({session:entries[0].session,page:'features'});
+ chooseConsent(false);view.unmount();vi.clearAllTimers();vi.useRealTimers();
+});

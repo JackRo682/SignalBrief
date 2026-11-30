@@ -1,6 +1,6 @@
 'use client';
 import {useEffect, useLayoutEffect, useRef} from 'react';
-import {JOURNEY_CONSENT_VERSION, privacySignal, readConsent, type Consent} from './client';
+import {deliverTraffic, JOURNEY_CONSENT_VERSION, privacySignal, readConsent, type Consent} from './client';
 import {journeyPages, journeySteps} from './contracts';
 
 type Step=typeof journeySteps[number];
@@ -37,36 +37,32 @@ export function usePreloginJourney(path:string,consent:Consent|null,anonymous:bo
   const visitor=consent?.choice==='yes'&&consent.journeyVersion===JOURNEY_CONSENT_VERSION?consent.identity.visitor_id:null;
   const allowed=!!visitor&&anonymous;
   const live=useRef(allowed);
-  const previous=useRef('');
+  const previous=useRef<{key:string;delivered:boolean}|null>(null);
   useLayoutEffect(()=>{live.current=allowed;},[allowed]);
   useEffect(()=>{
-    if(signedIn||consent?.choice==='no'){forget();previous.current='';}
+    if(signedIn||consent?.choice==='no'){forget();previous.current=null;}
   },[signedIn,consent?.choice]);
   useEffect(()=>{
     const name=path==='/'?'home':path.slice(1);
-    if(!allowed||!visitor||!journeyPages.some(page=>page===name)||privacySignal()){previous.current='';return;}
+    if(!allowed||!visitor||!journeyPages.some(page=>page===name)||privacySignal()){previous.current=null;return;}
     const page=name as Page;
     function permitted(){
       const c=readConsent();
       return live.current&&!privacySignal()&&c?.choice==='yes'&&c.identity.visitor_id===visitor&&c.journeyVersion===JOURNEY_CONSENT_VERSION?c:null;
     }
-    function send(step:Step,session:Session){
+    function send(step:Step,session:Session,view?:{key:string;delivered:boolean}){
       const grant=permitted(); if(!grant)return;
       const device=journeyDevice(window.innerWidth);
       const payload={action:'prelogin',...grant.identity,id:crypto.randomUUID(),session:session.id,seq:session.seq,page,step,source:grant.source,consent_version:JOURNEY_CONSENT_VERSION,...(device?{device}:{})};
-      async function deliver(){
-        for(let attempt=0;attempt<2;attempt++){
-          if(!permitted())return;
-          try{
-            const res=await fetch('/api/traffic',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),keepalive:true,signal:AbortSignal.timeout(3000)});
-            if(res.ok||res.status<500)return;
-          }catch{/* same event ID and sequence on retry */}
-          if(!attempt)await new Promise(resolve=>setTimeout(resolve,250));
-        }
-      }
-      void deliver();
+      void deliverTraffic(payload,()=>Boolean(permitted()),undefined,{
+        onDelivered:()=>{if(view)view.delivered=true;},
+        onDiscarded:()=>{
+          if(session.seq===1&&memory?.id===session.id)forget();
+          if(view&&previous.current===view)previous.current=null;
+        },
+      });
     }
-    function observe(step:Step){
+    function observe(step:Step,view?:{key:string;delivered:boolean}){
       if(!permitted())return;
       const reserved=reserve(visitor!);
       let session=reserved.session;
@@ -74,10 +70,10 @@ export function usePreloginJourney(path:string,consent:Consent|null,anonymous:bo
         send('view',session);
         session=reserve(visitor!).session;
       }
-      send(step,session);
+      send(step,session,view);
     }
     const key=visitor+'|'+path;
-    if(previous.current!==key){previous.current=key;observe('view');}
+    if(previous.current?.key!==key){const view={key,delivered:false};previous.current=view;observe('view',view);}
     function clicked(event:MouseEvent){
       if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
       const el=event.target instanceof Element?event.target.closest('[data-sb-journey]'):null;

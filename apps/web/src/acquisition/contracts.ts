@@ -87,7 +87,7 @@ export function trafficSource(href:string,referrer:string):typeof sources[number
   if(!referrer)return 'direct';const ref=new URL(referrer);if(ref.origin===current.origin)return 'direct';
   const host=ref.hostname.toLowerCase();
   if(['google.com','google.co.kr','google.co.uk','google.de','google.co.jp','google.fr','google.ca','google.com.au'].some(domain=>host===domain||host.endsWith('.'+domain)))return 'google';
-  for(const [domain,source] of [['naver.com','naver'],['disquiet.io','disquiet'],['news.hada.io','geeknews'],['youtube.com','youtube'],['youtu.be','youtube'],['x.com','x'],['twitter.com','x']] as const)if(host===domain||host.endsWith('.'+domain))return source;
+  for(const [domain,source] of [['naver.com','naver'],['kakao.com','kakao'],['daum.net','kakao'],['kakao.co.kr','kakao'],['disquiet.io','disquiet'],['news.hada.io','geeknews'],['youtube.com','youtube'],['youtu.be','youtube'],['x.com','x'],['twitter.com','x']] as const)if(host===domain||host.endsWith('.'+domain))return source;
   return 'other';
  }catch{return 'direct';}
 }
