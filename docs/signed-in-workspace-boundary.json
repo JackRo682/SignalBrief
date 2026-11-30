@@ -204,7 +204,7 @@
     "apps/web/src/app/api/traffic/arrivals",
     "apps/web/src/lib/traffic-document.ts",
     "apps/web/src/server/traffic-arrivals.ts",
-    "supabase/migrations/20261130111342_traffic_arrival_observability.sql"
+    "supabase/migrations/20261130112437_traffic_arrival_observability.sql"
   ],
   "protected_files": {
     "apps/web/src/admin-logs/client.ts": "652ce7e53eba31a809ccdff087fa98089bf1f111281d725896f588edc82e65e0",
@@ -359,7 +359,7 @@
     "apps/web/src/app/api/traffic/arrivals/route.ts": "88016eb369451a35e1e5f467d1cab193103051f2e02ea7b1e493f935bdcd8c9f",
     "apps/web/src/lib/traffic-document.ts": "e43a56ded2175a5118d4cd3f8a1872dc8947936edd819c80571a091eacc79e02",
     "apps/web/src/server/traffic-arrivals.ts": "5431fe8b7c0f93f85922105a51e06ec95c2527def26b990ed0a093e51526c634",
-    "supabase/migrations/20261130111342_traffic_arrival_observability.sql": "940b1f8fe4afc1cb2b1a9e2fc2ff8fc6164de0a040906f0a16d7c5cd4dda412c"
+    "supabase/migrations/20261130112437_traffic_arrival_observability.sql": "940b1f8fe4afc1cb2b1a9e2fc2ff8fc6164de0a040906f0a16d7c5cd4dda412c"
   },
   "retained_files": {
     "apps/web/src/desktop/today-legacy.tsx": "f00178cb723ad8b0ab3ca646586f130861aa0b2a914fa8b01694bacea964e919",
@@ -1097,7 +1097,7 @@
           "after_sha256": "5431fe8b7c0f93f85922105a51e06ec95c2527def26b990ed0a093e51526c634",
           "scope": "Write identifier-free aggregate counts with the existing server-only gateway capability, bounded timeout and no ambiguous-write retries."
         },
-        "supabase/migrations/20261130111342_traffic_arrival_observability.sql": {
+        "supabase/migrations/20261130112437_traffic_arrival_observability.sql": {
           "before_sha256": null,
           "after_sha256": "940b1f8fe4afc1cb2b1a9e2fc2ff8fc6164de0a040906f0a16d7c5cd4dda412c",
           "scope": "Extend disclosure metric allowlists and add private aggregate counters with capability-guarded writes, existing owner/MFA read checks, atomic increments and retention."
