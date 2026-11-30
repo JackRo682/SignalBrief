@@ -139,7 +139,6 @@ export default function AcquisitionPanel({from, to, revision = 0, onDenied}: {fr
     <header className="traffic-report-header"><div><p className="traffic-eyebrow">PRODUCT ANALYTICS</p><h2 id="traffic-title">사람들이 어디까지 이용했나요?</h2><p>방문부터 화면 이동, 인증 시도와 기능 이용까지 실제로 관측한 행동을 확인하세요.</p></div>
       <button type="button" className="button secondary" disabled={!data} onClick={() => data && downloadCsv(trafficCsv(data, {from, to}, previous.key === key ? previous.data : undefined), `signalbrief-analytics-${from}-${to}.csv`)}><span aria-hidden="true">↓</span> CSV 저장</button></header>
     <div className="traffic-status"><label className="traffic-status-label"><input type="checkbox" checked={autoRefresh} onChange={event => {refreshEnabled.current = event.currentTarget.checked; setAutoRefresh(event.currentTarget.checked);}}/>30초마다 방문 통계 갱신</label><span>이 탭이 보일 때 요약만 갱신합니다.</span></div>
-    <DisclosurePanel from={from} to={to} revision={revision + attempt} onDenied={onDenied}/>
     {!data && !error && <div className="traffic-loading" role="status"><span className="traffic-loading-dot"/>방문 통계를 불러오는 중입니다.</div>}
     {error && <div className="traffic-report-error" role="alert"><p>{error}</p><button type="button" className="button secondary" onClick={() => setAttempt(value => value + 1)}>다시 조회</button></div>}
     {data && <>
@@ -152,6 +151,7 @@ export default function AcquisitionPanel({from, to, revision = 0, onDenied}: {fr
       ].map(metric => <article className="traffic-kpi" key={metric.title} aria-label={metric.title}><h3>{metric.title}</h3><strong>{count(metric.value)}{metric.value !== undefined && <small>{metric.unit}</small>}</strong><p>{metric.note}</p></article>)}</div>
       <p className="traffic-context-note">동의 후 기록된 공개 페이지 조회 <strong>{count(data.totals.pageviews)}회</strong> · 광고 클릭 수·사람 수·브라우저 수·세션 수는 서로 다릅니다. 로그인 후 이용 통계는 아래 별도 영역에서 확인합니다.</p>
       <MeasurementCoverage data={data}/>
+      <DisclosurePanel key={key} from={from} to={to} revision={revision + attempt} authorizationLost={deniedKey.current===key} onAccessDenied={onAccessDenied}/>
       <div className="traffic-report-grid"><JourneyOverview data={data}/><SignupOverview data={data}/></div>
       <DailyChart data={data}/><SourceAndDevice data={data}/>
       <SessionsPanel from={from} to={to} revision={revision + attempt} onAccessDenied={onAccessDenied}/>

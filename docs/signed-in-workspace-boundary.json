@@ -309,7 +309,7 @@
     "apps/web/src/screens/ops.tsx": "56250236ec473c19999af7154628106ae84edc4fdb8f55685904c9289412ff4d",
     "apps/web/src/acquisition/client.ts": "d8062b5f7fa47f19484486673066db94b2ac331c5765a090d9132c7ca28c6f25",
     "apps/web/src/acquisition/contracts.ts": "3fc374743e8ead817bcf5613ca34679453341e3c443093960660b5d753e15ddc",
-    "apps/web/src/acquisition/panel.tsx": "0a0f3737bbd8b681ffb290500e2c094f9004f41cb4925097bfa5bd62824d15ec",
+    "apps/web/src/acquisition/panel.tsx": "6a7a735f42ddd44971227cdd969ba947895f8a90ae87413da60766d184b3ac97",
     "apps/web/src/acquisition/tracker.tsx": "ce61e9ed77c249c2bdcf22a42de38e509d0b4a36f71e7bbce93b8942efbd4036",
     "apps/web/src/acquisition/traffic.css": "655136c870102b5969f177d5138b269214a5473de6a327e98e0a4f5707c3c3f2",
     "apps/web/src/lib/public-seo.ts": "af2d59d7c0b7425b56cbfdb012d9237136a02575427d8962c00b9b2284e9be5d",
@@ -335,12 +335,12 @@
     "apps/web/src/server/public-disclosures.ts": "29be73db6e70e79683f6507cf10f4428f5310418f7aa1565feed9ae4fcf03a45",
     "apps/web/src/app/disclosures/page.tsx": "7b64d0b5de00b5d0cfa59a10033cfdcfa07952ff5d41b18fdbe031a1930be298",
     "apps/web/src/app/disclosures/kakao/page.tsx": "a2e6fc0517cc6db7f9dfbc3e976ffcb64ec4498550daf21f3cfec02496c2523e",
-    "apps/web/src/app/disclosures/[receipt]/page.tsx": "b9ade095de5f3ab06081c66c82918ade38b0c54660e6bc375ecb9bb5029ce2ac",
-    "apps/web/src/acquisition/disclosure-panel.tsx": "dcbdb7cb8a05fd96f100914fbb1009c6191c1d9df99d3bc958e3d00ce81d7b93",
+    "apps/web/src/app/disclosures/[receipt]/page.tsx": "e73b39a3e73d68787a8c104fa40b7bbe2f70a89a50632058b83fafd20aafec20",
+    "apps/web/src/acquisition/disclosure-panel.tsx": "e650bf4436ee9c1370301e992feba08ab182dc01c3bcbeea56ab05bd616909b6",
     "apps/web/src/acquisition/disclosure-report.ts": "726fde5118c9384da1c387175c8380cd93cde40f28611608474e8ab116ded917",
     "apps/web/src/acquisition/disclosure-routes.ts": "e8af8e874030ba09e3f9da3a355bd98555202ba6a3fb0d237dca0e45e59ff7b7",
     "apps/web/src/acquisition/disclosure-visible.tsx": "78dbe4be94d4baf8e23148fe366d98bd7222da4599fc308ad617b73aee70b1b2",
-    "apps/web/src/components/disclosures/filings-view.tsx": "379eebdb1a137902244c9f0a9c9b5d321e221a80ba04e12ce4b44efd528f8e41",
+    "apps/web/src/components/disclosures/filings-view.tsx": "7929680add8f151d4af62631713ddc7accf1c3328310de1087ac96d6ff40d387",
     "apps/web/src/components/disclosures/filings.css": "513c9e296711621f9edfd7ec60561953ba2247d8dfc0eebd5901791c7dfdf9a9"
   },
   "retained_files": {
@@ -880,7 +880,7 @@
         },
         "apps/web/src/app/disclosures/[receipt]/page.tsx": {
           "before_sha256": null,
-          "after_sha256": "b9ade095de5f3ab06081c66c82918ade38b0c54660e6bc375ecb9bb5029ce2ac"
+          "after_sha256": "e73b39a3e73d68787a8c104fa40b7bbe2f70a89a50632058b83fafd20aafec20"
         },
         "apps/web/src/lib/auth-return.ts": {
           "before_sha256": "3e70eec35e77f969be6bd14f0a49ab54d9e3e3643db8e6544f213c7e0e7eb94a",
@@ -908,7 +908,7 @@
         },
         "apps/web/src/acquisition/disclosure-panel.tsx": {
           "before_sha256": null,
-          "after_sha256": "dcbdb7cb8a05fd96f100914fbb1009c6191c1d9df99d3bc958e3d00ce81d7b93"
+          "after_sha256": "e650bf4436ee9c1370301e992feba08ab182dc01c3bcbeea56ab05bd616909b6"
         },
         "apps/web/src/acquisition/disclosure-report.ts": {
           "before_sha256": null,
@@ -928,7 +928,7 @@
         },
         "apps/web/src/acquisition/panel.tsx": {
           "before_sha256": "e0273e120b77705af0174c0549d9eaf09cf9dd5156061608ba048afc5b630d5e",
-          "after_sha256": "0a0f3737bbd8b681ffb290500e2c094f9004f41cb4925097bfa5bd62824d15ec"
+          "after_sha256": "6a7a735f42ddd44971227cdd969ba947895f8a90ae87413da60766d184b3ac97"
         },
         "apps/web/src/acquisition/prelogin-journey.ts": {
           "before_sha256": "4764957419649c97b45494abdcf0ae81e91ebb93f5d96f048498f0c9ab7d56b7",
@@ -952,7 +952,7 @@
         },
         "apps/web/src/components/disclosures/filings-view.tsx": {
           "before_sha256": null,
-          "after_sha256": "379eebdb1a137902244c9f0a9c9b5d321e221a80ba04e12ce4b44efd528f8e41"
+          "after_sha256": "7929680add8f151d4af62631713ddc7accf1c3328310de1087ac96d6ff40d387"
         },
         "apps/web/src/components/disclosures/filings.css": {
           "before_sha256": null,

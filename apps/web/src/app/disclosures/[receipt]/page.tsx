@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { PublicDisclosureContent } from '@/acquisition/disclosure-visible';
 import FilingsView from '@/components/disclosures/filings-view';
 import { filingReceipt } from '@/lib/disclosure-navigation';
 import { publicFilings } from '@/server/public-disclosures';
@@ -15,7 +14,5 @@ export default async function FilingDetail({ params }: {params: Promise<{receipt
   if (rows === null) return <FilingsView mode="detail" items={[]} unavailable/>;
   const entry = rows.find(item => item.receipt === receipt);
   if (!entry) notFound();
-  return <PublicDisclosureContent path={'/disclosures/' + receipt}>
-    <FilingsView mode="detail" items={[entry]} featured={entry}/>
-  </PublicDisclosureContent>;
+  return <FilingsView mode="detail" items={[entry]} featured={entry}/>;
 }

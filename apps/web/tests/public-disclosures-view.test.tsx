@@ -16,6 +16,7 @@ describe('public filing before signup', () => {
   it('carries the selected ticker to signup only after the detail reader chooses to follow', () => {
     const html = renderToStaticMarkup(<FilingsView mode="detail" items={[item]}/>);
     expect(html).toContain('/signup?next=' + encodeURIComponent('/watchlist?company=000001'));
+    expect(html).toContain('data-sb-public-detail="/disclosures/' + item.receipt + '"');
     expect(html).toContain(item.source_url);
   });
   it('withholds unreviewed text and distinguishes outages from no matches', () => {

@@ -92,7 +92,8 @@ function FilingCard({ filing, detail }: { filing: PublicFiling; detail: boolean 
   const lines = hasSummary ? filing.summary_lines.map(line => line.trim()).filter(Boolean).slice(0, 3) : [];
   const companyQuery = filing.ticker?.trim() || filing.company_name;
   return (
-    <article className="sb-filing-card" aria-labelledby="filing-title">
+    <article className="sb-filing-card" aria-labelledby="filing-title"
+      data-sb-public-detail={detail ? `${basePath}/${filing.receipt}` : undefined}>
       <header>
         <div className="sb-filing-meta">
           <span className="sb-filing-company">{filing.company_name}</span>
