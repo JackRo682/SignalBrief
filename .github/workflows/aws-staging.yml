@@ -1,0 +1,24 @@
+name: AWS 이전 사전 검증
+on:
+  push:
+    branches: [migration/aws-ecs-staging]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: 컨테이너 빌드
+        run: |
+          docker build -t sb-api .
+          docker build -t staging -f apps/web/Dockerfile --build-arg NEXT_PUBLIC_API_URL=/api --build-arg NEXT_PUBLIC_SUPABASE_URL=https://test-project.supabase.co --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_isolated_fixture .
+      - name: 격리 환경 응답 점검
+        run: |
+          docker run -d --name web -p 127.0.0.1:3000:3000 -e VERCEL_GIT_COMMIT_SHA="$GITHUB_SHA" staging
+          trap 'docker logs web' EXIT
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:3000/ -o /tmp/home
+          test -s /tmp/home
+          curl -fsS http://127.0.0.1:3000/api/release | grep -F "$GITHUB_SHA"
